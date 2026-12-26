@@ -1,7 +1,7 @@
 {
   "schema": "llm-eval-baseline/v1",
   "baseline": "H",
-  "note": "基准 H：ctx_size 524288 / 2 slot（单槽 262144），ngl=999、cache_ram=16384、ctx_checkpoints=1。2026-12-25 全量套件的 H 数字来自这一档；ctl-2k 当次 TTFT 3.10s 已判定为受污染，见 eval/results/engine-llamaccp-avalon/20261225-1853-h-single/NOTE-ctl2k-degraded.md。",
+  "note": "基准 H：ctx_size 524288 / 2 slot（单槽 262144），ngl=999、cache_ram=8192（2026-12-26 由 16384 降为 8 GiB，给内存侧留 8 GiB）、ctx_checkpoints=1。2026-12-25 全量套件的 H 数字来自 cache_ram=16384 口径，ctl-2k 当次 TTFT 3.10s 已判定为受污染，见 eval/results/engine-llamaccp-avalon/20261225-1853-h-single/NOTE-ctl2k-degraded.md。",
   "engine_meta": {
     "profile": "q8_0-q4_0-256k-2slot-mtp"
   },
@@ -19,6 +19,6 @@
     "ctx_size": 524288,
     "parallel_slots": 2,
     "kv_unified": 0,
-    "cache_ram": 16384
+    "cache_ram": 8192
   }
 }

@@ -73,7 +73,7 @@ python -m unittest discover -s eval/tests -t . -v
 
 > `single` 的 vLLM 路径按 `/metrics` 逐请求增量计时；运行期间请保持 vLLM 服务独占（若有并发请求，trial 会以 metrics 污染失败，不会静默采信）。
 > `single` 已统一为三引擎同口径 **2K/4K/16K/32K/128K**（前四档 `repeats:3`、128K 只跑 1 轮，`npredict=256`），单引擎全量约十分钟内；本地执行无整体超时参数，按需自行中止即可。
-> Strata 的 `single` 冷 prefill 靠"每请求 `cache_prompt=false` + 每 trial 随机 nonce 头"（服务端默认开 16 GiB 会话缓存），并断言 `cache_n==0`；`ref440257`/`quality` 靠每 trial 唯一文本、`cache_prompt=false`。
+> Strata 的 `single` 冷 prefill 靠"每请求 `cache_prompt=false` + 每 trial 随机 nonce 头"（服务端默认开 8 GiB 会话缓存，2026-12-26 起；当日由 16 GiB 降），并断言 `cache_n==0`；`ref440257`/`quality` 靠每 trial 唯一文本、`cache_prompt=false`。
 > `concurrency` 只测 `suites.concurrency` 配置的档位（Avalon `[1,2]`、vLLM `[1,2,4,8,16]`）；vLLM 并发批不查 `/metrics`（只记客户端 e2e/ttft/wall 与 usage 计数）；
 > Avalon 运行前会 `GET /props` 校验 `total_slots == limits.max_streams`（部署/重启脚本已自动把 `parallel_slots` 同步进 `config/eval.json`），不一致会拒绝运行；
 > Strata 暂不支持多流，其配置 `suites.concurrency.enabled=false` 并写明原因。

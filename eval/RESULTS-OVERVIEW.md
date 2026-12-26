@@ -18,10 +18,10 @@
 | KV 类型 | K `q8_0` / V `q4_0` | 同左 | 同左（+ `ctkd/ctvd f16`） | **int8**、`--kv-grow` | `--kv-cache-dtype auto`、BLNHC 布局 |
 | 批处理 | `-b 32768 -ub 32768`（实际自动回退 8192） | 同左（实际回退 8192） | `-b 32768 -ub 4096`（**必须 4096**） | 内部按页（1088 token/页） | 默认（`max_num_batched_tokens` 未调） |
 | 投机 | `draft-mtp` 4 drafts，`p_min 0.9`，`ubd 1024`，`draft_vocab=cjk` | 同左 | 同左 | DFlash2 `--spec 8 --draft-conf 0.35` | MTP `num_speculative_tokens=2` |
-| 显存/内存策略 | `ngl auto` + `--fit on`；`cache-ram 8192`；`ctx-checkpoints 0` | `ngl 999` + `fit off`；`cache-ram 16384`；`ctx-checkpoints 1` | `ngl 999` + `fit off`；**`cache-ram 0`**；`ctx-checkpoints 1` | `--ple-io ram`；**会话/prompt 缓存 16 GiB**（`conversation-cache-mib 16384` + `--prompt-cache 6`，4 slot） | `--gpu-memory-utilization 0.95`；`--engram-config {"cpu_offload":true}` |
+| 显存/内存策略 | `ngl auto` + `--fit on`；`cache-ram 8192`；`ctx-checkpoints 0` | `ngl 999` + `fit off`；**`cache-ram 8192`**（2026-12-26 由 16384 降）；`ctx-checkpoints 1` | `ngl 999` + `fit off`；**`cache-ram 0`**；`ctx-checkpoints 1` | `--ple-io ram`；**会话/prompt 缓存 8 GiB**（`conversation-cache-mib 8192` + `--prompt-cache 6`，2 slot） | `--gpu-memory-utilization 0.95`；`--engram-config {"cpu_offload":true}`；**KV offload 8 GiB 到主机内存** |
 | 多模态/LoRA | mmproj Q8_0 + `multilingual-fix` LoRA | 同左 | 同左（`--no-mmproj-offload`） | 无 | mmproj 走 encoder cache（16384 token 预算） |
-| 启动脚本 | `engine-llamaccp-avalon/scripts/start-once.sh` → 远端 `bin/avalon-start-once.sh`（含资源闸门 46/30 GiB） | 同左 | 同左 | `engine-strata-rdna3/scripts/start.sh`（检测 Avalon 在跑即拒绝） | `engine-vllm-rocm/scripts/start.sh` → 远端 `bin/start.sh`（闸门 44/24 GiB） |
-| 配置快照 | `llm.conf.baseline-B-20261225-gate.conf` | `llm.conf.baseline-H-20261225-gate.conf` | `llm.conf.baseline-I-20261226-393k.conf` | `config/profiles/prod-dflash2-132k-cache16g.conf`（2026-12-26 起；旧的无缓存档 `prod-dflash2-128k.conf` 保留） | `scripts/start.sh`（参数内联） |
+| 启动脚本 | `engine-llamaccp-avalon/scripts/start-once.sh` → 远端 `bin/avalon-start-once.sh`（含资源闸门 46/30 GiB） | 同左 | 同左 | `engine-strata-rdna3/scripts/start.sh`（检测 Avalon 在跑即拒绝） | `engine-vllm-rocm/scripts/start.sh` → 远端 `bin/start.sh`（闸门 **44/32 GiB**，2026-12-26 起内存阈值含 8 GiB KV offload 缓冲） |
+| 配置快照 | `llm.conf.baseline-B-20261225-gate.conf` | `llm.conf.baseline-H-20261225-gate.conf` | `llm.conf.baseline-I-20261226-393k.conf` | `config/profiles/prod-dflash2-132k-cache8g.conf`（2026-12-26 起；`...-cache16g.conf` 与无缓存档 `prod-dflash2-128k.conf` 均保留为历史口径） | `scripts/start.sh`（参数内联）+ `config/engine-vllm-rocm.conf` |
 
 ## 2. 启动资源：常驻显存 / 峰值 / 内存
 
@@ -38,7 +38,7 @@
 1. **显存三档分化**：Strata 23.8 < Avalon B 31.5 < Avalon I@384K 39.9 < vLLM 44.4 < Avalon H 46.7 GiB。Avalon H 只剩 1.3 GiB 余量（13.9 GiB MemAvailable 是 `cache_ram=16384` 把权重/KV 缓存放内存的代价）。
 2. **I@384K 是唯一"既省显存又能跑 256K×3"的 Avalon 档**：比 H 少 6.7 GiB 显存、多 21 GiB 可用内存。
 3. vLLM 常驻 44.4 GiB 是 `gpu-memory-utilization 0.95` 预占 KV 池的结果，不是全部用满。
-4. Strata 的 23.8 GiB / 26 GiB MemAvailable 是**缓存关闭**时测的（旧口径）；2026-12-26 起开 16 GiB 会话缓存预算且 `--max-context` 抬到 132K，显存约 +0.06 GiB（KV +4K token），内存上限按需增长，重跑后需重新记这一行。
+4. Strata 的 23.8 GiB / 26 GiB MemAvailable 是**缓存关闭**时测的（旧口径）；2026-12-26 起开 8 GiB 会话缓存预算（当日由 16 GiB 降）且 `--max-context` 抬到 132K，显存约 +0.06 GiB（KV +4K token），内存上限按需增长，重跑后需重新记这一行。
 
 ## 3. 各套件测评情况总表
 

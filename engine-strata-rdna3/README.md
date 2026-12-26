@@ -25,11 +25,14 @@ Qwen4-35B-A3B UD-Q4_K_M 服务（无投机 / DFlash2 两套 profile），并测�
 - **会话缓存可能触发显存越界读**：已定位到一类引擎段错误，故障发生在会话 K/V 快照保存路径，
   从越过显存窗口末端的地址复制 4 MiB；截至 2026-12-21 的多份 core 签名一致，
   只在 `conversation_cache_mib>0` 的 256K 配置复现（256K + 8192 MiB），128K 的无缓存配置未复现。
-  **2026-12-26 起评测/生产默认改为开缓存**（`prod-dflash2-132k-cache16g.conf`：132K + `conversation_cache_mib=16384`、`prompt_cache=6`），
-  理由是提升真实多轮使用性能；132K + 16 GiB 属未实测区间，若出现同类崩溃**立即把两个开关同时置 0 回退**
+  **2026-12-26 起评测/生产默认改为开缓存**（`prod-dflash2-132k-cache8g.conf`：132K +
+  `conversation_cache_mib=8192`、`conversation_cache_slots=2`、`prompt_cache=6`；当日先落过 16 GiB 的
+  `prod-dflash2-132k-cache16g.conf`，为给主机内存让出 8 GiB 已降为 8 GiB，16g 保留作历史口径），
+  理由是提升真实多轮使用性能；132K + 缓存开启属未实测区间，若出现同类崩溃**立即把两个开关同时置 0 回退**
   （等价于 `prod-dflash2-128k.conf`）。互锁：`conversation_cache_mib>0` 而 `prompt_cache=0` 会告警并禁用 parking，
   所以两者要同时开、同时关。注意 `--prompt-cache N` 是**保留检查点数**（默认 6），不是容量；
-  "16 GiB" 说的是 `conversation_cache_mib`（host RAM 预算，按需增长）。
+  "8 GiB" 说的是 `conversation_cache_mib`（host RAM 预算，按需增长）。
+  slots 必须与预算匹配：单会话（132K）≈ 2.7 GiB，8 GiB 只能装 2 个，填 4 只会让 LRU 反复驱逐。
   完整证据链、崩溃寄存器/映射和处置建议见 [`CRASH-2026-12-21.md`](CRASH-2026-12-21.md)。
 
 ## 目录结构
@@ -221,13 +224,15 @@ bash scripts/core-dump.sh analyze     # 分析最新 core（寄存器 + 映射 +
 
 | 使用目标 | 配置文件 | `run_profile` | 投机设置（在 run 模板里） | 实测 decode（audit 4K/16K/32K） | 适用场景 |
 | --- | --- | --- | --- | --- | --- |
-| **生产默认（2026-12-26 起）** | `config/profiles/prod-dflash2-132k-cache16g.conf` | `dflash2` | DFlash2 草稿：`--spec 8 --draft-conf 0.35` + `drafting: dflash2` | 待实测（原 128K 无缓存口径 173.7 / 182.9 / 175.6 t/s 供参考） | 日常对话 + 多轮/agent 会话复用（132K、**缓存 16 GiB**、4 slot、`prompt_cache=6`） |
+| **生产默认（2026-12-26 起）** | `config/profiles/prod-dflash2-132k-cache8g.conf` | `dflash2` | DFlash2 草稿：`--spec 8 --draft-conf 0.35` + `drafting: dflash2` | 待实测（原 128K 无缓存口径 173.7 / 182.9 / 175.6 t/s 供参考） | 日常对话 + 多轮/agent 会话复用（132K、**缓存 8 GiB**、2 slot、`prompt_cache=6`） |
+| 生产（16 GiB 缓存口径，历史） | `config/profiles/prod-dflash2-132k-cache16g.conf` | `dflash2` | 同 DFlash2 | 未实测 | 2026-12-26 早间的 16 GiB 档，保留用于复现当日口径 |
 | 生产（无缓存口径，历史） | `config/profiles/prod-dflash2-128k.conf` | `dflash2` | 同 DFlash2 | 173.7 / 182.9 / 175.6 t/s | 基准对照口径（缓存全关，便于验 `cache_n==0`） |
 | 256K 生产（长上下文/多轮） | `config/profiles/prod-dflash2-256k.conf` | `dflash2` | 同 DFlash2 | 待实测（128K 口径见上一行） | 256K 上下文、多轮/agent 会话复用（缓存 8192 MiB、1 slot、`prompt_cache=6`）⚠️ 会话缓存路径会触发引擎段错误，见 [`CRASH-2026-12-21.md`](CRASH-2026-12-21.md) |
 | 无投机基线对照 | `config/profiles/baseline-nospec-128k.conf` | `nospec` | 无 drafter：`--spec 2`（prompt-lookup） | 139.3 / 138.4 / 137.1 t/s | 基准对照 / 复现 440257 无投机口径 |
 
 - 两份 128K 配置只有 `run_profile` 不同：128K、KV int8、会话缓存关闭（`conversation_cache_mib=0`、`conversation_cache_slots=4`、`prompt_cache=0`）完全相同。引擎参数的差异由各自 run 模板承载，`run_profile` 决定 06 渲染后启动/基准使用哪一份模板。
-- `prod-dflash2-132k-cache16g.conf` 从 `prod-dflash2-128k.conf` 派生，仅改 4 个键：`max_context=135168`（132K，容下 eval 的 128K prompt + 256 输出）、`conversation_cache_mib=16384`、`prompt_cache=6`、`bench_lengths=2048,4096,16384,32768,131072`（128K 只跑 1 轮）。预算依据：`--kv int8` 约 14.9 KiB/token → 132K KV ≈ 1.96 GiB；单会话快照 ≈ 2.7 GiB（KV + `(live + 6 检查点) × ~118 MB`），4 slot ≈ 10.8 GiB < 16 GiB；显存仅比 128K 多约 0.06 GiB。**注意 `conversation_cache_mib` 是按需增长的 host RAM 预算，不是预占**。
+- `prod-dflash2-132k-cache8g.conf` 从 `prod-dflash2-132k-cache16g.conf` 派生，只改 2 个键：`conversation_cache_mib=8192`、`conversation_cache_slots=2`。预算依据：`--kv int8` 约 14.9 KiB/token → 132K KV ≈ 1.96 GiB；单会话快照 ≈ 2.7 GiB（KV + `(live + 6 检查点) × ~118 MB`），**2 slot ≈ 5.4 GiB < 8 GiB**（4 slot 要 10.8 GiB，会超预算反复驱逐）；显存与 128K 只差约 0.06 GiB。**注意 `conversation_cache_mib` 是按需增长的 host RAM 预算，不是预占**。
+- `prod-dflash2-132k-cache16g.conf`（历史）：从 `prod-dflash2-128k.conf` 派生，改 4 个键 —— `max_context=135168`、`conversation_cache_mib=16384`、`prompt_cache=6`、`bench_lengths=2048,4096,16384,32768,131072`；4 slot ≈ 10.8 GiB < 16 GiB。保留用于复现 2026-12-26 早间的口径，别再改它的值。
 - `prod-dflash2-256k.conf` 从 `prod-dflash2-128k.conf` 派生，仅改 4 个键：`max_context=262144`、`conversation_cache_mib=8192`、`conversation_cache_slots=1`、`prompt_cache=6`。预算依据（源码几何推算）：`--kv int8` 约 14.9 KiB/token → 256K KV 约 3.8 GiB；单会话快照 ≈ 3.8 GiB + `(live + 6 检查点) × ~118 MB` ≈ 4.6 GiB，小于 8192 MiB 预算；显存峰值估算约 27 GiB（48 GiB 卡安全）。
 - **256K 生产已部署验证（2026-12-21）**：`/health` 返回 `max_context=262144, loaded=true`；198,031 token prompt prefill 5820.8 t/s（34.19 s），VRAM 24,389 MiB；同一对话追加一轮（198,051 token）`cached_tokens=198,032`、`prompt_n=19`、耗时 0.21 s，长对话缓存复用生效。
 - 用 `STRATA_CONF_PROFILE=<名字>` 选择配置（名字带不带 `.conf` 均可），所有脚本（00~06 / `setup-all.sh` / `start.sh` / `bench-stream.sh` / `status.sh`）通用：

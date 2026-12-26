@@ -97,6 +97,20 @@ if [ "${FIT:-on}" = off ]; then ARGS+=( --fit off ); fi
 if [ "${NGL:-auto}" != auto ]; then ARGS+=( --n-gpu-layers "$NGL" ); fi
 # cache_ram：RAM prompt cache 上限 MiB（0 = 禁用，-1 = 不限）。留空则不传。
 if [ -n "${CACHE_RAM:-}" ]; then ARGS+=( --cache-ram "$CACHE_RAM" ); fi
+# cache_idle_slots：1 → --cache-idle-slots（新任务到来时把空闲槽的 KV 存进 prompt cache）；
+#   0 → --no-cache-idle-slots；留空 → 不传（上游默认开启）。
+#   上游语义："default: enabled, requires cache-ram" —— cache_ram=0 时会被上游自动关掉，
+#   所以这里只是把默认值显式化，缓存是否真的生效仍取决于 cache_ram > 0。
+if [ -n "${CACHE_IDLE_SLOTS:-}" ]; then
+  case "$CACHE_IDLE_SLOTS" in
+    1|on|true)   ARGS+=( --cache-idle-slots ) ;;
+    0|off|false) ARGS+=( --no-cache-idle-slots ) ;;
+    *) printf 'ERROR: invalid cache_idle_slots=%s (expected 0/1)\n' "$CACHE_IDLE_SLOTS" >&2; exit 1 ;;
+  esac
+fi
+# cache_reuse：>0 → --cache-reuse N（从缓存复用匹配 chunk 的最小长度，走 KV shifting；
+#   上游默认 0 = 不启用，且"requires prompt caching to be enabled"）。留空/0 → 不传。
+if [ -n "${CACHE_REUSE:-}" ] && [ "${CACHE_REUSE}" != 0 ]; then ARGS+=( --cache-reuse "$CACHE_REUSE" ); fi
 # ctx_checkpoints：每槽最多几个 SWA 上下文检查点（0 = 不建）。
 if [ "${CTX_CHECKPOINTS:-0}" != 0 ]; then ARGS+=( --ctx-checkpoints "$CTX_CHECKPOINTS" ); fi
 # kv_unified：1 → -kvu（所有序列共用单一 KV 池；llama-kv-cache 的 n_stream = unified ? 1 : n_seq_max

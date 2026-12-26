@@ -187,9 +187,9 @@ def test_conf() -> None:
     check(conf.get("port") == "8081" and conf.get("port") != "8080", "service port 8081 (not Avalon's 8080)")
     check(conf.get("max_context") == "135168", "max_context 135168 (132K: 128K case + npredict headroom)")
     check(conf.get("run_profile") == "dflash2", "run_profile dflash2 (default entry)")
-    check(conf.get("conversation_cache_mib") == "16384" and conf.get("prompt_cache") == "6",
-          "conversation cache on: 16 GiB budget + 6 checkpoints (2026-12-26 real-usage default)")
-    check(conf.get("conversation_cache_slots") == "4", "conversation_cache_slots 4 (engine default)")
+    check(conf.get("conversation_cache_mib") == "8192" and conf.get("prompt_cache") == "6",
+          "conversation cache on: 8 GiB budget + 6 checkpoints (2026-12-26 RAM-first default)")
+    check(conf.get("conversation_cache_slots") == "2", "conversation_cache_slots 2 (2 x ~2.7 GiB fits 8 GiB)")
     check(conf.get("bench_lengths") == "2048,4096,16384,32768,131072",
           "bench lengths 2K/4K/16K/32K/128K (eval single parity)")
     check(conf.get("qwen4_layers") == "40" and conf.get("qwen4_experts") == "256", "profile dims 40x256")
@@ -214,6 +214,9 @@ def test_profiles() -> None:
         "prod-dflash2-132k-cache16g": {"run_profile": "dflash2", "max_context": "135168",
                                        "conversation_cache_mib": "16384", "conversation_cache_slots": "4",
                                        "prompt_cache": "6"},
+        "prod-dflash2-132k-cache8g": {"run_profile": "dflash2", "max_context": "135168",
+                                      "conversation_cache_mib": "8192", "conversation_cache_slots": "2",
+                                      "prompt_cache": "6"},
         "baseline-nospec-128k": {"run_profile": "nospec", "max_context": "131072",
                                  "conversation_cache_mib": "0", "conversation_cache_slots": "4", "prompt_cache": "0"},
         "prod-dflash2-256k": {"run_profile": "dflash2", "max_context": "262144",
@@ -258,6 +261,18 @@ def test_profiles() -> None:
         check(set(diff) == allowed, f"132k-cache16g differs from 128k only in expected knobs (diff={diff})")
         check(int(c16g.get("prompt_cache", "0")) > 0 and int(c16g.get("conversation_cache_mib", "0")) > 0,
               "prod-dflash2-132k-cache16g: conversation cache enabled (interlock satisfied)")
+    if all(n in confs for n in ("prod-dflash2-128k", "prod-dflash2-132k-cache8g")):
+        c128, c8g = confs["prod-dflash2-128k"], confs["prod-dflash2-132k-cache8g"]
+        allowed = {"max_context", "conversation_cache_mib", "conversation_cache_slots",
+                   "prompt_cache", "bench_lengths"}
+        diff = sorted(k for k in set(c128) | set(c8g) if c128.get(k) != c8g.get(k))
+        check(set(diff) == allowed, f"132k-cache8g differs from 128k only in expected knobs (diff={diff})")
+        check(int(c8g.get("prompt_cache", "0")) > 0 and int(c8g.get("conversation_cache_mib", "0")) > 0
+              and int(c8g.get("conversation_cache_slots", "0")) > 0,
+              "prod-dflash2-132k-cache8g: conversation cache enabled (interlock satisfied)")
+        # 预算必须装得下所有 slot（132K 单会话 ≈ 2.7 GiB），否则只会反复驱逐
+        check(int(c8g["conversation_cache_mib"]) >= 2700 * int(c8g["conversation_cache_slots"]),
+              "132k-cache8g: 8 GiB budget covers its 2 conversation slots")
 
 
 def main() -> int:

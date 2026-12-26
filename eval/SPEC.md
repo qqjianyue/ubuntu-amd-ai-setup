@@ -330,7 +330,7 @@ eval/
     `cache_prompt=false`、`chat_template_kwargs={"enable_thinking":false}`、`stream=true`、
     `stream_options={"include_usage":true}`；SSE 以 `[DONE]` 或 `finish_reason` 终止；
     指标取最终块的 `timings` + `usage`。
-    **冷 prefill 的双重保证**（服务端自 2026-12-26 起默认开 16 GiB 会话缓存）：每 trial 的 prompt 头部
+    **冷 prefill 的双重保证**（服务端自 2026-12-26 起默认开 8 GiB 会话缓存，当日由 16 GiB 降）：每 trial 的 prompt 头部
     额外注入随机 nonce（`no_cache.method = cache_prompt_false+server_cache_on+cache_buster_head`），
     `fit_exact` 仍精确命中 target token 数；再以 `cache_n == 0` + `prompt_n == target` 断言证明未命中缓存。
     `ref440257` 的 NIAH 文本靠每 trial 唯一 trial_tag（`+unique_niah_text`）、`quality` 题面固定

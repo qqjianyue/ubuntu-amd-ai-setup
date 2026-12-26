@@ -78,7 +78,7 @@
 └── bin/                  # start.sh / stop.sh / status.sh / resource-gate.sh（部署自本地 scripts/）
 ```
 
-- **只读复用**：`config/secret/ubuntu-private.conf` 的 `ssh_host`/`ssh_user`/`ssh_key`（本仓库脚本层）；远程不读不写 `~/ubuntu-amd-ai-setup/engine-llamaccp-avalon`、`~/ubuntu-amd-ai-setup/engine-strata-rdna3` 的任何文件；`config/engine-vllm-rocm.conf` 的显存/内存检查阈值（`min_free_vram_gib=44` / `min_free_ram_gib=24`）由 `scripts/start.sh` 在启动前执行（闸门逻辑为仓库根 `scripts/resource-gate.sh`，随 start.sh 一起部署到远端 `bin/`；阈值改动须两处同步：conf 与 start.sh 调用参数）。
+- **只读复用**：`config/secret/ubuntu-private.conf` 的 `ssh_host`/`ssh_user`/`ssh_key`（本仓库脚本层）；远程不读不写 `~/ubuntu-amd-ai-setup/engine-llamaccp-avalon`、`~/ubuntu-amd-ai-setup/engine-strata-rdna3` 的任何文件；`config/engine-vllm-rocm.conf` 的显存/内存检查阈值（`min_free_vram_gib=44` / `min_free_ram_gib=32`）由 `scripts/start.sh` 在启动前执行（闸门逻辑为仓库根 `scripts/resource-gate.sh`，随 start.sh 一起部署到远端 `bin/`；阈值改动须两处同步：conf 与 start.sh 调用参数）。
 - **端口**：Avalon `8080`、Strata `8081`、vLLM `8082`。
 - **API key**：默认首次启动 `openssl rand -hex 24` 写到 `~/ubuntu-amd-ai-setup/engine-vllm-rocm/etc/api-key`（chmod 600），与其它服务互不复用（也可在 `engine-vllm-rocm.conf` 改 `api_key_source=private` 复用上级 key）。
 
@@ -365,9 +365,13 @@ vLLM 里有**两个彼此独立**的开关，初学者最容易把它们混为�
 
 **读数预期（别当成 bug）**：
 
-- `cached_tokens` **不会等于 `prompt_tokens`**。它按 **2176 token 的块**对齐（当前 FP8 配置下的
-  `block_size`；`kv cache group sizes` 已是 `(2176,2176,2176,2176,8,2176)`）。7038 tok 的 prompt
-  只能命中 3 × 2176 = **6528**，余下 510 tok 仍需重算。
+- `cached_tokens` **不会等于 `prompt_tokens`**。它按 **1088 token 的块**对齐（当前 BF16 配置的
+  `block_size`，`kv cache group sizes` 为 `(1088,1088,1088,1088,8,1088)`；FP8 期是 2176，
+  那时 7038 tok 只能命中 3 × 2176 = 6528）。切 KV dtype 会对齐值跟着变，所以这个不等是常态。
+- **2026-12-26 起多了一层主机内存**：`--kv-offloading-size 8`（`kv_offloading_backend=native`）把显存里
+  被驱逐的 KV 块留在锁页内存，命中同样计入 `cached_tokens` —— 客户端看不出这次命中来自显存还是内存。
+  要证明内存层生效：先用几条长 prompt 把显存池压满，再看 `/metrics` 的 `vllm:kv_offload_config_info`
+  与同一 prompt 二次请求的 TTFT；只跑一次短 prompt 会命中的是 GPU 那份。
 - vLLM 0.35 还会在**冷请求**上填 `created_cache_tokens`（本次写入缓存的量），并在命中时置 0。
   客户端只读 `cached_tokens`，`created_cache_tokens` 会被忽略。
 - **首轮必然是 0**：会话第一条消息没有任何可复用的前缀。命中率应从**第二轮**开始才有意义。
@@ -511,7 +515,7 @@ python3 --version; ldd --version | head -1; command -v git patch openssl ss
 
 启动前资源检查（`scripts/start.sh` 已内置闸门：source 仓库根 `scripts/resource-gate.sh` 的共享逻辑，阈值取 `config/engine-vllm-rocm.conf` 的预留值；**闸门只拒绝启动、不会自动停其它服务**，失败时按提示手动停掉占资源的服务后重跑）：
 - 空闲显存 ≥ `min_free_vram_gib=44`（W7900D 总 47.98 GiB，Strata 在跑时只剩 ~23 GiB，必须先手动停掉）；
-- `MemAvailable` ≥ `min_free_ram_gib=24`（60 GiB 总内存，Strata 在跑时只剩 ~24 GiB 且波动，建议停掉后再启）；
+- `MemAvailable` ≥ `min_free_ram_gib=32`（2026-12-26 由 24 抬高：8 GiB KV offload 缓冲是锁页预分配，闸门必须先扣掉；60 GiB 总内存，Strata 在跑时只剩 ~24 GiB 且波动，建议停掉后再启）；
 - 端口 `8082` 未被占用。
 
 > **部署注意**：`resource-gate.sh` 必须与 `start.sh` 一起部署到远端 `~/ubuntu-amd-ai-setup/engine-vllm-rocm/bin/`（start.sh 以自身所在目录定位它，缺失则拒绝启动）。阈值是引擎专属判断值，闸门脚本本身不带默认值——改动阈值时须同步 `config/engine-vllm-rocm.conf` 与 `scripts/start.sh` 的调用参数两处。
@@ -801,7 +805,7 @@ uv pip download --no-deps --python-version 3.14 --platform manylinux_2_34_x86_64
 | 上游 0.35.0 源码与 440257 的细微差异 | 帖子把预取路径叫 `start_prefetch`，官方 v0.35.0 实际走 `sync_lookup` + `qwen4_exp_amd_ple_ngram_embedding_pinned` 自定义 op；patch 已按官方源码实际行修正 `forward()` 的 dtype 与 `load_weights()` 的 `weight_scale` 分片。 |
 | AITER/FlashAttention/FA 依赖 | gfx1100 必须 `VLLM_ROCM_USE_AITER=0` + `FLASH_ATTENTION_TRITON_AMD_ENABLE=TRUE`；`amd_aiter` wheel 仍在依赖里但不会启用。 |
 | 首次启动编译耗时/失败 | Triton 首次 JIT 可能数分钟；失败时看 `~/ubuntu-amd-ai-setup/engine-vllm-rocm/logs/serve.log` 的第一处 traceback，多为 Triton 内核编译或 PLE dtype/shape 断言。 |
-| 主机内存/显存不足 | 三个引擎共用一张卡（48 GiB 显存），同一时间只能运行一个；Strata 运行时约占 25 GiB VRAM + ~31 GiB RAM。当前 `start.sh` 不检查资源、也不会自动停其它服务——启动 vLLM 前必须先手动停掉 Strata/Avalon，并确认 `MemAvailable` ≥ 24 GiB、空闲显存 ≥ 44 GiB。 |
+| 主机内存/显存不足 | 三个引擎共用一张卡（48 GiB 显存），同一时间只能运行一个；Strata 运行时约占 25 GiB VRAM + ~31 GiB RAM。当前 `start.sh` 不检查资源、也不会自动停其它服务——启动 vLLM 前必须先手动停掉 Strata/Avalon，并确认 `MemAvailable` ≥ 32 GiB（含 8 GiB KV offload 锁页缓冲）、空闲显存 ≥ 44 GiB。 |
 | 显存预算与并发配置 | 当前生产配置（2026-12-23 起）`--max-model-len 307200 --gpu-memory-utilization 0.95 --max-num-seqs 16 --kv-cache-dtype auto（BF16） --speculative-config MTP-2`：KV 预算 17.23 GiB、块尺寸 1088、总容量 **643,705 tokens**、满长并发 **2.10x**，VRAM used ≈ 43.5 GiB；`bench-conc.ps1` 实测 N=1 96.4、N=16 总和 **498.9 tok/s**（`data/bench-bf16-300k-conc-20261223.txt`）。旧配置 FP8+512K：容量 1,212,321 tokens、满长并发 2.37x，代价是 prefill −29.9%（~2,426 → ~1,702 tok/s）、decode −3.4%（92.7 → 89.6 tok/s，MTP-3 口径），且客户端 `context` 需设 512000；改 BF16+300K 后客户端 `context` 必须改 307200。 |
 | 投机解码 MTP 草稿数 | 2026-12-23 三档 A/B 实测（同 3 prompts × 300 tok × 4 轮）：MTP-1 = 97.1 tok/s（接受长度 1.731，位置 0 接受率 73.1%）、**MTP-2 = 101.9 tok/s（最优）**（2.077，72.0%/35.8%）、MTP-3 = 82.1 tok/s（2.154，72.7%/34.9%/7.8%）。第 3 草稿位仅 7.8% 接受率却多跑一次 MTP 前向，去掉后步速 +28.4%；MTP-1 步数多、固定开销摊薄差，低 4.7%。**当前采用 `num_speculative_tokens=2`**；原始数据在本地 `data/bench-mtp{1,2,3}-20261223.json`（远端 `logs/bench-mtp{1,2,3}.json`），详见 §「MTP 草稿数选型实测」。 |
 | 聊天模板/工具调用 | 根 `tokenizer_config.json` 无 `chat_template`，已显式 `--chat-template tokenizer-compat/chat_template.jinja`。工具调用已实测：本机 vLLM 0.35.0+rocm101 的注册表里**没有** `qwen4` 解析器（只有 `qwen3_coder` / `qwen3_xml` / `qwen3_json`），必须加 `--enable-auto-tool-choice --tool-call-parser qwen3_coder`；否则任何带 `tools` 的请求都会被 vLLM 以 400 `"auto" tool choice requires --enable-auto-tool-choice and --tool-call-parser to be set` 拒绝（模型仓库里的 `qwen4_detector.py` 是 SGLang 的解析器，vLLM 用不了）。思考内容分离用 `--reasoning-parser qwen3`（该版本也没有 `qwen4` 专用 reasoning parser，只有 `qwen3`）。 |

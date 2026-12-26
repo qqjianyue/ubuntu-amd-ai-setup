@@ -14,7 +14,7 @@
 | ROCm | `~/ubuntu-amd-ai-setup/rocm-10.2.0`（10.2.0，只读复用上级项目） |
 | 引擎 | `nicejunjie/Strata-rdna3` @ `47f448fa`，`build-q4lite/strata`（50 MB），`-DSTRATA_GEOMETRY=q4_lite`，`-DSTRATA_PREFILL_MMQ=ON -DSTRATA_NATIVE_EXPERTS=ON -DSTRATA_Q6K_EXPERTS=ON -DSTRATA_MMQ_KQUANTS=ON`，gcc 15.2 / cmake 4.2 / ninja 1.13 |
 | 模型 | `unsloth/Qwen4-35B-A3B-GGUF` UD-Q4_K_M（shard1 23.7 GB + shard2 11.5 GB），DFlash2 `RadixArk/Qwen4-35B-A3B-Dflash2`（`model.safetensors` 754 MB + `config.json` 2072 B） |
-| 服务 | `serve/server.py --engine strata`，端口 8081，`--max-context 135168 --kv int8 --kv-grow --ple-io ram --conversation-cache-mib 16384 --prompt-cache 6`（2026-12-26 起；此前为 `--max-context 131072 ... --conversation-cache-mib 0 --prompt-cache 0`） |
+| 服务 | `serve/server.py --engine strata`，端口 8081，`--max-context 135168 --kv int8 --kv-grow --ple-io ram --conversation-cache-mib 8192 --prompt-cache 6`（2026-12-26 起；当日早间先落 16384，内存侧优先降为 8 GiB；此前为 `--max-context 131072 ... --conversation-cache-mib 0 --prompt-cache 0`） |
 | 关键耗时 | 上传 7 文件（34.5 GB，内网 scp）≈16 min；编译（-j 8）≈4 min；venv ≈10 s；trunk40 拆分 ≈1 min 40 s；iq_pack（20 GB experts.bin）≈1 min 20 s；DFlash2 pack / profile ≈秒级；服务加载 20–45 s |
 | 远端磁盘 | `~/ubuntu-amd-ai-setup/engine-strata-rdna3` 76 GB（models 40 GB + downloads 34 GB + src 0.5 GB + venv） |
 
@@ -29,7 +29,8 @@
 
 | 使用目标 | 配置文件 | `run_profile` | 备注 |
 | --- | --- | --- | --- |
-| **生产默认（2026-12-26 起）** | `config/profiles/prod-dflash2-132k-cache16g.conf` | `dflash2` | 132K（`max_context=135168`，容下 eval 的 128K 用例 + 256 输出）、KV int8、**会话/prompt 缓存 16 GiB**（`conversation_cache_mib=16384 / conversation_cache_slots=4 / prompt_cache=6`）；冷 prefill 靠每请求 `cache_prompt=false` + single 的随机 nonce 头 |
+| **生产默认（2026-12-26 起）** | `config/profiles/prod-dflash2-132k-cache8g.conf` | `dflash2` | 132K（`max_context=135168`，容下 eval 的 128K 用例 + 256 输出）、KV int8、**会话/prompt 缓存 8 GiB**（`conversation_cache_mib=8192 / conversation_cache_slots=2 / prompt_cache=6`）；冷 prefill 靠每请求 `cache_prompt=false` + single 的随机 nonce 头 |
+| 生产（16 GiB 缓存口径，历史） | `config/profiles/prod-dflash2-132k-cache16g.conf` | `dflash2` | 同上但缓存 16 GiB / 4 slot，2026-12-26 早间口径，保留用于复现 |
 | 生产（无缓存口径，历史） | `config/profiles/prod-dflash2-128k.conf` | `dflash2` | 128K、KV int8、会话缓存关闭（`conversation_cache_mib=0 / prompt_cache=0`），440257 复现口径 |
 | 256K 生产（长上下文/多轮） | `config/profiles/prod-dflash2-256k.conf` | `dflash2` | 256K、KV int8、会话缓存开启（`conversation_cache_mib=8192 / conversation_cache_slots=1 / prompt_cache=6`）；2026-12-21 部署验证：198,031 token prompt prefill 5820.8 t/s（34.19 s）、VRAM 24,390 MiB，追加轮 `cached_tokens=198,032`（0.21 s）⚠️ 快照路径有段错误，见 `CRASH-2026-12-21.md` |
 | 无投机基线对照 | `config/profiles/baseline-nospec-128k.conf` | `nospec` | 同上公共参数；仅 `run_profile` 与 128K 生产配置不同 |
