@@ -1,0 +1,33 @@
+{
+  "schema": "llm-eval-baseline/v1",
+  "baseline": "I",
+  "note": "基准 I（384K 版，2026-12-26）= 基准 H + -kvu（--kv-unified）+ cache_ram=0 + ctx_size 524288→393216：保持 --parallel 2，unified 让 KV n_stream 从 2 回到 1，单请求 decode（n_seqs_unq==1）才可能进 kpool_pos_mode；目的是看单流 decode 能否从 H 的多流慢路径回落到接近 B（B 单流 181.0 tok/s）。缩 ctx 的原因：QSA tiles kernel 的 tile 位图是 1 bit/cell、shared memory 上限 64 KiB → 最多 480<<10 = 491520 cells（ggml/src/ggml-cuda/qsa-select.cu:89/377），512K 池上两条 256K 上下文同时驻留（span = 256256 + 235682 = 491938）会 GGML_ASSERT abort（20261225-2223 取证）；393216 留 20% 余量。2026-12-26 口径统一：single 用例改为与 Strata/vLLM 同口径的 2K/4K/16K/32K/128K（原 ctl-2k 即 2K，原 256K 与 64K 用例取消以省时——128K 已足够覆盖长上下文 prefill/decode，且 128K 只跑 1 轮；256K 结论见 20261225~20261226 的历史 run）。预热：套件 warmup=true（1 次短请求不计分），cache_ram=0 无跨 trial prompt cache 复用。",
+  "engine_meta": {
+    "profile": "q8_0-q4_0-256k-2slot-kvu-393k-mtp"
+  },
+  "limits": {
+    "max_context": 393216,
+    "max_streams": 2
+  },
+  "suites": {
+    "single": {
+      "cases": [
+        { "name": "2K", "tokens": 2048, "repeats": 3 },
+        { "name": "4K", "tokens": 4096, "repeats": 3 },
+        { "name": "16K", "tokens": 16384, "repeats": 3 },
+        { "name": "32K", "tokens": 32768, "repeats": 3 },
+        { "name": "128K", "tokens": 131072, "repeats": 1 }
+      ]
+    },
+    "concurrency": {
+      "levels": [1, 2]
+    }
+  },
+  "llm_conf": {
+    "file": "engine-llamaccp-avalon/config/llm.conf.baseline-I-20261226-393k.conf",
+    "ctx_size": 393216,
+    "parallel_slots": 2,
+    "kv_unified": 1,
+    "cache_ram": 0
+  }
+}

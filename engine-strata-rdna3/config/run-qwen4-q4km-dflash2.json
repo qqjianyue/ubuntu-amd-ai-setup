@@ -1,0 +1,67 @@
+{
+ "_note": "Qwen4-35B-A3B UD-Q4_K_M + DFlash2 (复现 ModelScope 440257). Template: @...@ placeholders are replaced by 06-install-service.sh and written to ~/ubuntu-amd-ai-setup/engine-strata-rdna3/run/. Do not edit the generated file; edit this template and rerun 06.",
+ "exe": "@EXE@",
+ "cwd": "@MODEL@",
+ "args": [
+  "--pack",
+  "@MODEL@/pack-trunk40",
+  "--native",
+  "@MODEL@/qwen4-35b-a3b-trunk40.gguf",
+  "--native-dense-gguf",
+  "@MODEL@/qwen4-35b-a3b-trunk40.gguf",
+  "--ple-gguf",
+  "@DOWNLOADS@/model/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+  "--ple-io",
+  "@PLE_IO@",
+  "--expert-profile",
+  "@MODEL@/expert-profile.bin",
+  "--expert-cache",
+  "@EXPERT_CACHE@",
+  "--prefill",
+  "@PREFILL_CHUNK@",
+  "--max-context",
+  "@MAX_CONTEXT@",
+  "--kv",
+  "@KV_TYPE@",
+  "--kv-grow",
+  "--vram-reserve-mib",
+  "@VRAM_RESERVE_MIB@",
+  "--conversation-cache-mib",
+  "@CONV_CACHE_MIB@",
+  "--conversation-cache-slots",
+  "@CONV_CACHE_SLOTS@",
+  "--prompt-cache",
+  "@PROMPT_CACHE@",
+  "--mtp-draft-vocab",
+  "@MODEL@/dflash2-pack/draft_vocab_full.bin"
+ ],
+ "gpu": [
+  0
+ ],
+ "backend": "hip",
+ "env": {
+  "STRATA_HIP_WMMA": "1",
+  "STRATA_SELECT_WMMA": "1",
+  "STRATA_NO_ARENA_THP": "1"
+ },
+ "lib_dirs": [
+  "@ROCM@/lib",
+  "@ROCM@/lib/llvm/lib"
+ ],
+ "tokenizer": "@MODEL@/pack-trunk40/tokenizer",
+ "model_name": "@MODEL_NAME@",
+ "arch": "@ARCH@",
+ "engine_silence_s": @ENGINE_SILENCE_S@,
+ "user_args": [
+  "--spec",
+  "8",
+  "--draft-conf",
+  "0.35"
+ ],
+ "drafting": "dflash2",
+ "dflash2": {
+  "pack": "@MODEL@/dflash2-pack/qwen4-35b-a3b-dflash2-q8_0.pack",
+  "family": "qwen4",
+  "tap": "block-input"
+ }
+}

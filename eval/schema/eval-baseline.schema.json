@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llm-eval-baseline.v1.schema.json",
+  "title": "Engine eval baseline overlay (llm-eval-baseline/v1)",
+  "description": "engine-*/config/baselines/<name>.json：只声明随部署基线变化的字段（profile / limits / concurrency levels / single cases），与同目录 eval.json 深合并后必须通过 eval-config.schema.json 校验。llm_conf 记下该基线对应的 llm.conf 指纹（ctx_size、parallel_slots），供 scripts/sync-eval-config.py 按指纹选择 overlay。",
+  "type": "object",
+  "required": ["schema", "baseline", "limits", "llm_conf"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "llm-eval-baseline/v1" },
+    "baseline": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "note": { "type": "string" },
+    "engine_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quant": { "type": "string", "minLength": 1 },
+        "kv_dtype": { "type": "string", "minLength": 1 },
+        "speculative": { "type": "string", "minLength": 1 },
+        "profile": { "type": "string", "minLength": 1 }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["max_context", "max_streams"],
+      "additionalProperties": false,
+      "properties": {
+        "max_context": { "type": "integer", "minimum": 1 },
+        "max_streams": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "suites": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "single": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cases": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "tokens"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "tokens": { "type": "integer", "minimum": 1 },
+                  "repeats": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "concurrency": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "levels": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "llm_conf": {
+      "type": "object",
+      "description": "该基线对应的引擎启动配置指纹；同步脚本按 (ctx_size, parallel_slots, kv_unified, cache_ram) 匹配唯一一份 overlay（overlay 未声明的键不参与匹配）。",
+      "required": ["file", "ctx_size", "parallel_slots"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "description": "参考配置文件（相对仓库根；仅作说明，同步时以 --conf 实参为准）" },
+        "ctx_size": { "type": "integer", "minimum": 1 },
+        "parallel_slots": { "type": "integer", "minimum": 1 },
+        "kv_unified": {
+          "type": "integer",
+          "enum": [0, 1],
+          "description": "llm.conf 的 kv_unified：1 = -kvu（单 KV 池，n_stream=1），0/未设 = -no-kv-unified 或上游默认"
+        },
+        "cache_ram": {
+          "type": "integer",
+          "minimum": -1,
+          "description": "llm.conf 的 cache_ram（MiB，0 = 禁用，-1 = 不限）"
+        }
+      }
+    }
+  }
+}

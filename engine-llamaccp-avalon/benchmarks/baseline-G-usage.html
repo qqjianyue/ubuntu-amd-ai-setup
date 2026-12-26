@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基准 G · 显存与内存占用详解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafafa; --card:#ffffff; --line:#e4e4e7; --line-soft:#f1f1f3;
+    --ink:#18181b; --ink-2:#3f3f46; --muted:#8b8b93; --faint:#a1a1aa;
+    --accent:#f59e0b; --accent-soft:rgba(245,158,11,.10); --accent-line:rgba(245,158,11,.32);
+    --crit:#e11d48; --crit-soft:rgba(225,29,72,.08);
+    --ok:#059669; --ok-soft:rgba(5,150,105,.08);
+    --slate:#52525b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Outfit','PingFang SC','Microsoft YaHei',sans-serif;
+    font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px;padding-bottom:80px}
+
+  /* ---------- header ---------- */
+  header{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:32px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:10px 0 10px}
+  .sub{color:var(--muted);font-size:14px}
+  .sub b{color:var(--ink-2);font-weight:500}
+
+  /* ---------- conclusion strip ---------- */
+  .verdict{
+    margin:26px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  .verdict-col + .verdict-col{border-left:1px solid var(--line);padding-left:22px}
+  .vlabel{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
+  .vnum{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .vnum small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .vnote{font-size:13.5px;color:var(--ink-2);margin-top:7px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:7px}
+  .tag-crit{background:var(--crit-soft);color:var(--crit);border:1px solid rgba(225,29,72,.22)}
+  .tag-ok{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(5,150,105,.22)}
+  .tag-warn{background:var(--accent-soft);color:#b45309;border:1px solid var(--accent-line)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:52px}
+  .sec-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .sec-head svg{width:19px;height:19px;color:var(--accent);flex:none}
+  h2{font-size:21px;font-weight:600;letter-spacing:-.005em}
+  .sec-desc{color:var(--muted);font-size:14px;margin-bottom:16px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+
+  /* ---------- stacked bar ---------- */
+  .stack{display:flex;height:38px;border-radius:9px;overflow:hidden;background:var(--line-soft)}
+  .stack > div{position:relative;transition:filter .2s}
+  .stack > div + div{border-left:1.5px solid #fff}
+  .stack .s1{background:#fbbf24}.stack .s2{background:#f59e0b}.stack .s3{background:#a1a1aa}.stack .s4{background:#e4e4e7}
+  .stack-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
+  .lg{display:flex;align-items:flex-start;gap:8px;font-size:13px;min-width:210px}
+  .sw{width:11px;height:11px;border-radius:3px;margin-top:4px;flex:none}
+  .lg b{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px}
+
+  /* ---------- bench bars ---------- */
+  .bench{display:grid;grid-template-columns:190px 1fr 150px;gap:12px;align-items:center;padding:8px 0}
+  .bench-label{font-size:13.5px;color:var(--ink-2)}
+  .bench-track{display:flex;flex-direction:column;gap:3px}
+  .bench-track .bar{height:13px;background:var(--line-soft);border-radius:5px;overflow:hidden}
+  .bench-fill{height:100%;background:var(--accent);border-radius:5px;transition:width .25s ease}
+  .bench-fill.f{background:#c4c4c9}
+  .bench-val{font-family:'JetBrains Mono',monospace;font-size:12.5px;text-align:right;font-weight:600;white-space:nowrap}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+     padding:0 10px 9px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.t-name{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+  td.t-val{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;white-space:nowrap}
+  td.t-exp{color:var(--ink-2);line-height:1.55}
+  td.t-ref{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .t-key{color:#b45309;font-weight:600}
+
+  /* ---------- def list ---------- */
+  .defs{display:grid;gap:0}
+  .def{display:grid;grid-template-columns:minmax(180px,230px) 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .def:last-child{border-bottom:none}
+  .def dt{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .def dd{color:var(--ink-2);font-size:13.5px}
+
+  /* ---------- callout ---------- */
+  .callout{border-radius:14px;padding:16px 18px;font-size:13.8px;line-height:1.6}
+  .callout-warn{background:var(--accent-soft);border:1px solid var(--accent-line);color:#78350f}
+  .callout-ok{background:var(--ok-soft);border:1px solid rgba(5,150,105,.2);color:#064e3b}
+  .callout b{font-weight:600}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .l{font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:5px}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:700;letter-spacing:-.01em}
+  .stat .u{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:3px}
+  .stat .d{font-size:12.5px;color:var(--ink-2);margin-top:7px;line-height:1.5}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;line-height:1.7}
+
+  @media (max-width:760px){
+    .verdict{grid-template-columns:1fr}
+    .verdict-col + .verdict-col{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:18px}
+    .grid2{grid-template-columns:1fr}
+    .bench{grid-template-columns:1fr;gap:5px}
+    .bench-val{text-align:left}
+    .def{grid-template-columns:1fr;gap:3px}
+    h1{font-size:25px}
+    .wrap{padding:0 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">BASELINE G · 占用明细</div>
+  <h1>基准 G 的显存与内存占用，逐项拆解</h1>
+  <div class="sub">
+    自部署 Avalon(llama.cpp AMD 分支) <b>Qwen4-35B-A3B-Avalon-IQ4K</b> · PID <b>30080</b> · <b>-c 786432 --parallel 3</b> · <b>-ctk q8_0 -ctv q4_0 -b 8192 -ub 4096</b><br>
+    快照口径：<b>跑完 4 轮 256K token 基准之后</b>（2026-12-21 10:47 档）
+  </div>
+
+  <div class="verdict">
+    <div class="verdict-col">
+      <div class="vlabel">显存 —— 高危水位</div>
+      <div class="vnum" style="color:var(--crit)">46.60 <small>/ 47.98 GiB</small></div>
+      <div class="vnote">
+        <span class="tag tag-crit">占用 97.1%</span><span class="tag tag-warn">仅剩 1.38 GiB</span><br>
+        显卡 48 GiB 里已经塞满。任何再加显存的改动都会直接 OOM 起不来。
+      </div>
+    </div>
+    <div class="verdict-col">
+      <div class="vlabel">内存 —— 完全健康</div>
+      <div class="vnum" style="color:var(--ok)">36 <small>GiB 可用</small></div>
+      <div class="vnote">
+        <span class="tag tag-ok">swap ≈ 0</span><span class="tag tag-ok">Locked 0</span><span class="tag tag-ok">VmSwap 0</span><br>
+        60 GiB 系统内存还剩 36 GiB 可用，权重映射 21.76 GiB 全常驻，没有任何内存被锁死或换出。
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ §1 显存总览 ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h4M10 15h8"/></svg>
+    <h2>1. 显存：47.98 GiB 的卡都被谁占了</h2>
+  </div>
+  <p class="sec-desc">下面是「跑完基准后」这一刻整张 W7900D（47.98 GiB）的构成。比例是按总容量 47.98 GiB 算的。</p>
+
+  <div class="card">
+    <div class="stack">
+      <div class="s1" style="width:16.85%"></div>
+      <div class="s2" style="width:1.93%"></div>
+      <div class="s3" style="width:78.35%"></div>
+      <div class="s4" style="width:2.87%"></div>
+    </div>
+    <div class="stack-legend">
+      <div class="lg"><span class="sw" style="background:#fbbf24"></span><span><b>8.09 GiB</b> 主模型 KV 缓存<br><span style="color:var(--muted)">K 用 q8_0、V 用 q4_0 量化后驻留的注意力缓存</span></span></div>
+      <div class="lg"><span class="sw" style="background:#f59e0b"></span><span><b>0.92 GiB</b> 草稿模型 KV 缓存<br><span style="color:var(--muted)">MTP 投机解码用的草稿上下文（f16，未量化）</span></span></div>
+      <div class="lg"><span class="sw" style="background:#a1a1aa"></span><span><b>37.59 GiB</b> 权重 + 计算缓冲 + 驱动<br><span style="color:var(--muted)">模型权重在显存里的部分、GPU 计算图工作区、HIP 运行时开销</span></span></div>
+      <div class="lg"><span class="sw" style="background:#e4e4e7"></span><span><b>1.38 GiB</b> 空闲<br><span style="color:var(--crit)">只剩这么点，是高危水位</span></span></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="stat">
+      <div class="l">进程独占 VRAM（本服务）</div>
+      <div class="v">46.36 <span class="u">GiB</span></div>
+      <div class="d">从 <code class="mono">/proc/30080/fdinfo</code> 的 <code class="mono">drm-resident-vram</code> 读出，即本进程真正占住的显存。剩下 0.24 GiB 是驱动/其它进程的。</div>
+    </div>
+    <div class="stat">
+      <div class="l">其中 KV 缓存占比</div>
+      <div class="v">9.01 <span class="u">GiB / 19.4%</span></div>
+      <div class="d">KV 只是显存的一部分（9.01 GiB）；另有约 2.4 GiB 是 q8_0 K 带来的额外图缓冲，这部分不在 KV 记账里。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ §2 显存明细 ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+    <h2>2. 显存每一项指标是什么意思</h2>
+  </div>
+  <p class="sec-desc">最后两列分别给出「基准 F（q4_0 KV）」作对照 —— G 档只改了 KV 的 K 类型，其余全同。</p>
+
+  <div class="card" style="padding:18px 20px">
+    <table>
+      <thead><tr><th style="width:150px">指标</th><th style="width:132px">基准 G 实测</th><th>这个数字代表什么</th><th style="width:112px">基准 F 对照</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="t-name">mem_info_vram_used</td>
+          <td class="t-val" style="color:var(--crit)">46.60 GiB</td>
+          <td class="t-exp">内核 sysfs 报告的<b>整张卡已用显存</b>，包含本服务、驱动、以及其它进程的。这是判断"还能不能再加东西"的唯一权威口径。</td>
+          <td class="t-ref">41.46 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">mem_info_vram_total</td>
+          <td class="t-val">47.98 GiB</td>
+          <td class="t-exp">这张卡的<b>物理总容量</b>。used ÷ total 就是占用率，G 档 97.1%。</td>
+          <td class="t-ref">47.98 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">全卡空闲</td>
+          <td class="t-val" style="color:var(--crit)">1.38 GiB</td>
+          <td class="t-exp">total − used。G 档只剩 1.38 GiB；F 档有 6.52 GiB。<b>这就是 G 档不能长期跑的原因。</b></td>
+          <td class="t-ref">6.52 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">drm-resident-vram</td>
+          <td class="t-val">46.36 GiB</td>
+          <td class="t-exp"><b>本进程独占</b>的显存（DRM 计费口径）。减去 KV 9.01 GiB，剩下约 37.35 GiB 是权重在显存里的部分 + 计算缓冲。</td>
+          <td class="t-ref">41.17 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">[mem] gpu … free</td>
+          <td class="t-val">1487 MiB</td>
+          <td class="t-exp">服务端<b>自己算的</b>设备空闲显存。与内核口径的 1.38 GiB 基本一致，说明服务端的显存账是准的。</td>
+          <td class="t-ref">6787 MiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">[mem] … kv</td>
+          <td class="t-val">9226 MiB</td>
+          <td class="t-exp"><b>KV 缓存总大小</b> = 主模型 8280 MiB + 草稿上下文 946 MiB。KV 按<b>总 n_ctx 一次性分配</b>，加槽位不会增加它。</td>
+          <td class="t-ref">6346 MiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">[mem] … model</td>
+          <td class="t-val">37154 MiB</td>
+          <td class="t-exp">磁盘上模型文件的字节分类：<code class="mono">dense 37154, experts 0</code>。experts=0 表示<b>没有专家权重被打包到主机内存</b>——这是专家缓存池不会启用的前提。</td>
+          <td class="t-ref">37154 MiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">[mem] … pool</td>
+          <td class="t-val">（无此字段）</td>
+          <td class="t-exp">MoE 专家缓存池。<b>没有这个字段 = 池子没启用</b>（池子会按"空闲显存减 300 MiB"吃满显存，基准 C 档就是被它吃爆的）。</td>
+          <td class="t-ref">（无此字段）</td>
+        </tr>
+        <tr>
+          <td class="t-name">mem_info_gtt_used</td>
+          <td class="t-val">0.03 GiB</td>
+          <td class="t-exp">GTT（GPU 虚拟地址映射表）用量，代表<b>少量被 pin 住的内存</b>。这里几乎没用，说明锁定内存走的是 mlock 而非 GTT。</td>
+          <td class="t-ref">0.03 GiB</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ §3 进程内存构成 ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+    <h2>3. 内存：进程占的 43.83 GiB 是什么</h2>
+  </div>
+  <p class="sec-desc">服务进程 <code class="mono">/proc/30080/status</code> 里的 <code class="mono">VmRSS</code> = 43.83 GiB，它由三部分组成。</p>
+
+  <div class="card">
+    <div class="stack">
+      <div style="width:37.89%;background:#fbbf24"></div>
+      <div style="width:50.90%;background:#a1a1aa"></div>
+      <div style="width:11.17%;background:#f59e0b"></div>
+    </div>
+    <div class="stack-legend">
+      <div class="lg"><span class="sw" style="background:#fbbf24"></span><span><b>16.60 GiB</b> RssAnon<br><span style="color:var(--muted)">匿名页：模型计算产生的堆、栈、中间张量，不来自任何文件</span></span></div>
+      <div class="lg"><span class="sw" style="background:#a1a1aa"></span><span><b>22.30 GiB</b> RssFile<br><span style="color:var(--muted)">文件映射页：GGUF 权重 mmap 进来的部分（21.76 GiB 全常驻）</span></span></div>
+      <div class="lg"><span class="sw" style="background:#f59e0b"></span><span><b>4.90 GiB</b> RssShmem<br><span style="color:var(--muted)">共享内存段：<code class="mono">zero (deleted)</code> 的计算/共享缓冲，大 ubatch 的代价</span></span></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="stat">
+      <div class="l">Private_Clean（干净页）</div>
+      <div class="v">22.57 <span class="u">GiB</span></div>
+      <div class="d">只读映射进来的权重页，<b>内容干净、随时可被内核回收</b>，内存紧张时会被换出（但不会丢，因为文件还在盘上）。</div>
+    </div>
+    <div class="stat">
+      <div class="l">Private_Dirty（脏页）</div>
+      <div class="v">21.24 <span class="u">GiB</span></div>
+      <div class="d">被写过的匿名页，<b>不能回收</b>，写回磁盘前一直占着。基准 C 档爆掉时这一项曾涨到 54.46 GiB。</div>
+    </div>
+    <div class="stat">
+      <div class="l">Locked（被 mlock 锁住）</div>
+      <div class="v" style="color:var(--ok)">0 <span class="u">GiB</span></div>
+      <div class="d">被强制钉在内存里不可回收的量。基准 C 档因专家池把专家权重 mlock 住，一度到 <b>19.90 GiB</b>，直接把只读映射挤了出去。</div>
+    </div>
+    <div class="stat">
+      <div class="l">VmSwap（进程自身被换出）</div>
+      <div class="v" style="color:var(--ok)">0 <span class="u">GiB</span></div>
+      <div class="d">进程自己的页被换到交换区的量。基准 C 档是 <b>1.97 GiB</b>——那说明已经在颠簸。G 档为 0，很干净。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ §4 内存明细 ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <h2>4. 内存每一项指标是什么意思</h2>
+  </div>
+
+  <div class="card" style="padding:18px 20px">
+    <table>
+      <thead><tr><th style="width:150px">指标</th><th style="width:132px">基准 G 实测</th><th>这个数字代表什么</th><th style="width:112px">基准 F 对照</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="t-name">Mem: total</td>
+          <td class="t-val">60 GiB</td>
+          <td class="t-exp">机器的<b>物理内存总量</b>（W7900D 主机）。</td>
+          <td class="t-ref">60 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">Mem: used</td>
+          <td class="t-val">23 GiB</td>
+          <td class="t-exp">已被占用的部分（含共享段）。<b>这个数本身不危险</b>，真正要看的是 available。</td>
+          <td class="t-ref">23 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">Mem: free</td>
+          <td class="t-val">14 GiB</td>
+          <td class="t-exp">完全没被碰过的内存。<b>free 低不代表危险</b>，因为下面还有一大块可回收的缓存。</td>
+          <td class="t-ref">13 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">Mem: buff/cache</td>
+          <td class="t-val">28 GiB</td>
+          <td class="t-exp">文件缓存 + 页缓存，<b>主要是 mmap 进来的 GGUF 权重页</b>。内核在需要时可以直接回收它们，所以它算作"可用"。</td>
+          <td class="t-ref" style="color:var(--faint)">未记录</td>
+        </tr>
+        <tr>
+          <td class="t-name">Mem: available</td>
+          <td class="t-val" style="color:var(--ok)">36 GiB</td>
+          <td class="t-exp"><b>真正可用的余量</b> = free + 可立即回收的缓存，不含需要写回的脏页。这才是"还能不能再开更多东西"的判断依据。</td>
+          <td class="t-ref">36 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">Mem: shared</td>
+          <td class="t-val">4.9 GiB</td>
+          <td class="t-exp">被多个进程共享的内存段，主要是 <code class="mono">zero (deleted)</code> 计算缓冲。</td>
+          <td class="t-ref" style="color:var(--faint)">未记录</td>
+        </tr>
+        <tr>
+          <td class="t-name">Swap: used</td>
+          <td class="t-val" style="color:var(--ok)">56 KiB</td>
+          <td class="t-exp">交换区实际用量。内核参数 <code class="mono">MemorySwapMax=0</code>，所以 swap 基本等于没启用；这 56 KiB 是启动瞬间的残留。</td>
+          <td class="t-ref">0 B</td>
+        </tr>
+        <tr>
+          <td class="t-name">VmRSS</td>
+          <td class="t-val">43.83 GiB</td>
+          <td class="t-exp">进程<b>当前真正占着</b>的物理内存（含共享页）。这是"这个服务吃了多少内存"的标准答案。</td>
+          <td class="t-ref">43.79 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">VmPeak / VmSize</td>
+          <td class="t-val">104.67 GiB</td>
+          <td class="t-exp"><b>虚拟地址空间</b>：进程保留的地址范围，包括还没真正占到的。它比 RSS 大得多是正常的（mmap 预留 + GPU 映射），不代表内存不够用。</td>
+          <td class="t-ref">99.39 GiB</td>
+        </tr>
+        <tr>
+          <td class="t-name">Threads</td>
+          <td class="t-val">53</td>
+          <td class="t-exp">线程数。与基准 A~F 全部一致，说明换 KV 类型没有改变并发结构。</td>
+          <td class="t-ref">53</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ §5 smaps ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 12h20M2 17h20"/><circle cx="7" cy="7" r="1.6" fill="currentColor"/><circle cx="14" cy="12" r="1.6" fill="currentColor"/><circle cx="10" cy="17" r="1.6" fill="currentColor"/></svg>
+    <h2>5. smaps：这些映射分别是什么</h2>
+  </div>
+  <p class="sec-desc">把进程的虚拟内存按映射类型归类，能直接看出"哪一块是权重、哪一块是计算临时区"。</p>
+
+  <div class="card" style="padding:18px 20px">
+    <table>
+      <thead><tr><th style="width:230px">映射</th><th style="width:78px">size</th><th style="width:78px">rss</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="t-name">FILE Qwen4-35B-A3B-Avalon-IQ4K-…</td>
+          <td class="t-val">21.99</td>
+          <td class="t-val">21.76</td>
+          <td class="t-exp"><b>GGUF 权重文件的 mmap</b>。size 是映射的地址范围，rss 是真正驻留在内存里的部分。<b>21.76 GiB 全常驻 = 权重没有一页被挤出去</b>，这是 G 档内存健康的关键证据（基准 C 档曾只剩 4.05 GiB 常驻）。</td>
+        </tr>
+        <tr>
+          <td class="t-name">[anon] 匿名</td>
+          <td class="t-val">28.71</td>
+          <td class="t-val">15.43</td>
+          <td class="t-exp">匿名映射：进程自己申请的堆/栈/中间缓冲。size 与 rss 的差额是<b>已经申请但没碰过的页</b>，不占实际内存。</td>
+        </tr>
+        <tr>
+          <td class="t-name">FILE zero (deleted)</td>
+          <td class="t-val">4.90</td>
+          <td class="t-val">4.90</td>
+          <td class="t-exp"><b>共享内存计算缓冲</b>。名字里的 "(deleted)" 表示它来自一个已 unlink 的 tmpfs 文件（用来做共享内存）。这是大 ubatch 的直接代价：E 档只有 1.59 GiB，F/G 档是 4.90 GiB。</td>
+        </tr>
+        <tr>
+          <td class="t-name">[heap]</td>
+          <td class="t-val">1.39</td>
+          <td class="t-val">1.18</td>
+          <td class="t-exp">C/C++ 运行时的主堆，管理各种小对象分配。</td>
+        </tr>
+        <tr>
+          <td class="t-name">FILE mtp-Qwen4-35B-A3B-shared-Q8_0.gguf</td>
+          <td class="t-val">0.80</td>
+          <td class="t-val">0.32</td>
+          <td class="t-exp"><b>MTP 草稿模型</b>（投机解码用）的权重映射。884 MiB 文件，常驻 0.32 GiB。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ §6 F vs G ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="1"/><rect x="13" y="7" width="3" height="10" rx="1"/><rect x="19" y="13" width="3" height="4" rx="1"/></svg>
+    <h2>6. 和基准 F 的逐项对照</h2>
+  </div>
+  <p class="sec-desc">两档只差 KV 的 K 类型。每行两条：<span style="color:var(--muted)">上条灰色 = 基准 F</span>、<span style="color:var(--accent)">下条橙色 = 基准 G</span>，两档按同一把尺子缩放。</p>
+
+  <div class="card">
+    <div class="bench">
+      <span class="bench-label">全卡显存已用</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:89.0%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">41.46 → 46.60 GiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">全卡空闲</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:100%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:21.2%"></div></div>
+      </div>
+      <span class="bench-val">6.52 → 1.38 GiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">进程独占 VRAM</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:88.8%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">41.17 → 46.36 GiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">KV 缓存</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:68.8%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">6346 → 9226 MiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">内存 available</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:100%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">36 → 36 GiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">进程 VmRSS</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:99.9%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">43.79 → 43.83 GiB</span>
+    </div>
+    <div class="bench">
+      <span class="bench-label">GGUF 权重常驻</span>
+      <div class="bench-track">
+        <div class="bar"><div class="bench-fill f" style="width:100%"></div></div>
+        <div class="bar"><div class="bench-fill" style="width:100%"></div></div>
+      </div>
+      <span class="bench-val">21.76 → 21.76 GiB</span>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:18px">
+      <b>一句话：</b>内存那一整列 <b>完全没动</b>（available 36 GiB、swap ≈0、Locked 0、VmSwap 0、权重 21.76 GiB 全常驻、RSS 只差 0.04 GiB）；
+      显存却多花了 <b>5.14 GiB</b>，把余量从 6.52 GiB 压到 <b>1.38 GiB</b>。
+      KV 本身只解释了 2.81 GiB，另外约 2.3 GiB 是 q8_0 K 带来的额外图缓冲。
+    </div>
+  </div>
+</section>
+
+<!-- ============ §7 风险 ============ -->
+<section>
+  <div class="sec-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <h2>7. 97.1% 意味着什么</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="callout callout-warn">
+      <b>显存高危的具体后果</b><br>
+      · 任何让显存再涨的操作都会让服务<b>起不来</b>（启动阶段申请 compute buffer 时 OOM）。<br>
+      · <code class="mono">-ub 8192</code> 本来就需要 47 GiB，已经是死路；G 档更没戏。<br>
+      · 长时间运行中若有显存碎片或临时申请，可能在<b>运行中途</b>失败，而不只是启动失败。
+    </div>
+    <div class="callout callout-ok">
+      <b>内存侧没有风险</b><br>
+      · swap 用量 56 KiB、进程 VmSwap 0、Locked 0 → <b>没有颠簸迹象</b>。<br>
+      · available 36 GiB，系统还有一半多富余。<br>
+      · 权重映射 21.76 GiB 全常驻 → <b>没有发生"只读映射被驱逐"那类问题</b>。
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:16px;background:#fff;border:1px solid var(--line);color:var(--ink-2)">
+    <b style="color:var(--ink)">建议：</b>基准 G 适合做单变量实验对照，不适合作为长期运行配置 —— 它花 5.14 GiB 显存换来 <b>0 性能收益</b>（prefill −1.6%、出字 −5.2%、单步 +4.6%，三项全部略差）。
+    生产配置建议退回<b>基准 F 的 <code class="mono">-ctk q4_0 -ctv q4_0</code></b>：显存 41.46 GiB / 86.4%，余量 6.52 GiB，是 G 档的 <b>4.7 倍</b>。
+  </div>
+</section>
+
+<footer>
+  数据来源：远端 <code class="mono">scripts/collect-usage.sh</code>（进程参数 / <code class="mono">[mem]</code> 记账 / sysfs 显存 / fdinfo 独占 VRAM / <code class="mono">free -h</code> / <code class="mono">/proc/&lt;pid&gt;/status</code> / <code class="mono">smaps_rollup</code> / smaps 按映射聚合）。<br>
+  快照时点：2026-12-21 跑完 4 轮 256K token 基准之后。完整记录见仓库 <code class="mono">BASELINE.md</code> §4.7 / §5.6 / §6.9。
+</footer>
+
+</div>
+</body>
+</html>

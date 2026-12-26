@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基准对照表 · Qwen4-35B-A3B（A~H 八档）</title>
+<style>
+  :root{
+    --bg:#fafafa; --card:#ffffff; --line:#e4e4e7; --line-soft:#f1f1f3;
+    --ink:#18181b; --ink-2:#3f3f46; --muted:#71717a; --faint:#a1a1aa;
+    --accent:#f59e0b; --accent-soft:rgba(245,158,11,.10); --accent-line:rgba(245,158,11,.38);
+    --crit:#e11d48; --crit-soft:rgba(225,29,72,.07);
+    --ok:#059669; --ok-soft:rgba(5,150,105,.08);
+    --f7:#f59e0b; --f7g:#7c3aed;
+    --shadow:0 2px 8px rgba(0,0,0,.05);
+    --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#151517; --card:#1c1c1f; --line:#2c2c31; --line-soft:#242428;
+      --ink:#f2f2f3; --ink-2:#d4d4d8; --muted:#9d9da6; --faint:#6f6f79;
+      --accent:#fbbf24; --accent-soft:rgba(251,191,36,.12); --accent-line:rgba(251,191,36,.40);
+      --crit:#fb7185; --crit-soft:rgba(251,113,133,.12);
+      --ok:#34d399; --ok-soft:rgba(52,211,153,.12);
+      --f7:#fbbf24; --f7g:#a78bfa;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:14px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  a{color:#b45309}
+  @media (prefers-color-scheme: dark){ a{color:var(--accent)} }
+
+  header{
+    padding:26px 24px 14px; max-width:1800px; margin:0 auto;
+  }
+  .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:24px;font-weight:650;letter-spacing:-.01em;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .sub code{font-family:var(--mono);font-size:12px;background:var(--line-soft);padding:1px 5px;border-radius:4px}
+
+  /* ---------- 工具栏（吸顶） ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:30;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .toolbar-inner{max-width:1800px;margin:0 auto;padding:12px 24px 10px;display:flex;flex-direction:column;gap:10px}
+  .row1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .search{position:relative;flex:1 1 320px;min-width:220px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint)}
+  .search input{
+    width:100%; padding:8px 34px 8px 32px; font:inherit; font-size:13.5px;
+    color:var(--ink); background:var(--card); border:1px solid var(--line);
+    border-radius:9px; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .search .clear{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    border:0;background:transparent;color:var(--faint);cursor:pointer;
+    font-size:16px;line-height:1;padding:3px 5px;border-radius:5px;display:none;
+  }
+  .search .clear:hover{color:var(--ink);background:var(--line-soft)}
+  .search.has-value .clear{display:block}
+  .count{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .count b{color:var(--ink);font-weight:650}
+  .btn{
+    font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    transition:background .12s,border-color .12s,color .12s;
+  }
+  .btn:hover{border-color:var(--accent-line);color:var(--ink)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .filters{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .fgroup{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .flabel{font-size:11.5px;font-weight:650;letter-spacing:.05em;color:var(--faint);margin-right:2px}
+  .chip{
+    font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:5px;transition:all .12s;
+  }
+  .chip .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .chip:hover{border-color:var(--accent-line)}
+  .chip[aria-pressed="true"]{
+    background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink);font-weight:600;
+  }
+  .chip[aria-pressed="true"] .n{color:var(--accent)}
+  .colchip{font-family:var(--mono);font-size:12px;padding:4px 9px;border-radius:8px}
+  .colchip[aria-pressed="false"]{opacity:.42;text-decoration:line-through}
+  .colchip.f7[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
+  .colchip.fg[aria-pressed="true"]{background:rgba(124,58,237,.10);border-color:rgba(124,58,237,.4)}
+  @media (prefers-color-scheme: dark){ .colchip.fg[aria-pressed="true"]{background:rgba(167,139,250,.14)} }
+  .colchip.fh[aria-pressed="true"]{background:rgba(5,150,105,.10);border-color:rgba(5,150,105,.4)}
+  @media (prefers-color-scheme: dark){ .colchip.fh[aria-pressed="true"]{background:rgba(52,211,153,.14)} }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap{
+    max-width:1800px;margin:18px auto 60px;padding:0 24px;
+  }
+  .table-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .scroll{overflow:auto;max-height:calc(100vh - 170px)}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px;font-size:13px}
+  thead th{
+    position:sticky;top:0;z-index:3;background:var(--card);
+    border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;
+    font-weight:650;font-size:12.5px;color:var(--ink);white-space:nowrap;
+  }
+  thead th .thsub{display:block;font-weight:400;font-size:11.5px;color:var(--faint);margin-top:2px}
+  thead th.f7{background:linear-gradient(180deg,var(--accent-soft),transparent 85%)}
+  thead th.fg{background:linear-gradient(180deg,rgba(124,58,237,.09),transparent 85%)}
+  @media (prefers-color-scheme: dark){ thead th.fg{background:linear-gradient(180deg,rgba(167,139,250,.12),transparent 85%)} }
+  thead th.fh{background:linear-gradient(180deg,rgba(5,150,105,.09),transparent 85%)}
+  @media (prefers-color-scheme: dark){ thead th.fh{background:linear-gradient(180deg,rgba(52,211,153,.12),transparent 85%)} }
+
+  tbody td{
+    padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;
+    color:var(--ink-2);overflow-wrap:anywhere;
+  }
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent) 4%, transparent)}
+  tbody td strong{color:var(--ink);font-weight:650}
+  tbody td code{
+    font-family:var(--mono);font-size:11.5px;background:var(--line-soft);
+    padding:1px 4px;border-radius:4px;color:var(--ink-2);
+  }
+  td.bench{min-width:150px;max-width:260px;font-variant-numeric:tabular-nums}
+  td.f7{background:color-mix(in srgb, var(--accent) 5%, transparent)}
+  tbody tr:hover td.f7{background:color-mix(in srgb, var(--accent) 9%, transparent)}
+  tbody td.f7 strong{font-weight:700}
+  td.cat{white-space:nowrap;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .cat-badge{
+    display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;
+    background:var(--line-soft);border:1px solid var(--line);color:var(--ink-2);
+  }
+  td.note{min-width:260px;max-width:440px;font-size:12.5px;color:var(--muted)}
+  td.note strong{color:var(--ink-2)}
+  td.muted{color:var(--faint)}
+
+  /* 单元格语义着色 */
+  .hit search, mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px var(--accent-line)}
+  .cell-ok{color:var(--ok)}
+  .cell-crit{color:var(--crit)}
+  td.bench.unmeasured{color:var(--faint);font-style:italic}
+  td.bench.critcol{background:var(--crit-soft)}
+
+  .empty{padding:44px 20px;text-align:center;color:var(--muted)}
+  .empty b{color:var(--ink)}
+  .empty .btn{margin-top:10px}
+
+  footer{max-width:1800px;margin:0 auto;padding:0 24px 40px;color:var(--faint);font-size:12px}
+  footer code{font-family:var(--mono)}
+  @media (max-width:720px){
+    header{padding:18px 14px 10px}
+    .toolbar-inner{padding:10px 14px 8px}
+    .table-wrap{padding:0 14px}
+    h1{font-size:19px}
+  }
+  @media print{
+    .toolbar{display:none}
+    .scroll{max-height:none;overflow:visible}
+    .table-card{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Avalon · Qwen4-35B-A3B · W7900D / ROCm</div>
+  <h1>基准对照表（八档 A~H 大横表）</h1>
+  <p class="sub">交互版：支持全文搜索、按 <b>类别</b> 筛选、按 <b>基准列</b> 显隐。数据源 <code>engine-llamaccp-avalon/BASELINE.md</code> §2，由 <code>engine-llamaccp-avalon/scripts/gen-baseline-table.py</code> 生成 —— 修改 BASELINE.md 后重跑脚本即可同步。</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="row1">
+      <div class="search" id="searchWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索：显存 / swap / 降级 / 1731.9 / cache-ram …（按 / 聚焦）" autocomplete="off" aria-label="搜索表格">
+        <button class="clear" id="clearBtn" type="button" aria-label="清空搜索">×</button>
+      </div>
+      <span class="count" id="count"></span>
+      <button class="btn" id="resetBtn" type="button">重置</button>
+    </div>
+    <div class="filters">
+      <div class="fgroup" id="catGroup"><span class="flabel">类别</span></div>
+      <div class="fgroup" id="colGroup"><span class="flabel">列</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div class="table-card">
+    <div class="scroll" id="scroll">
+      <table id="tbl">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>
+        没有匹配的行 —— 试试更短的关键词，或 <b>重置</b> 筛选条件。<br>
+        <button class="btn" id="emptyReset" type="button">重置全部筛选</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  数据源：<code>engine-llamaccp-avalon/BASELINE.md</code> §2「基准对照表」 · 生成脚本：<code>engine-llamaccp-avalon/scripts/gen-baseline-table.py</code> · 单文件离线可用，无外部依赖。
+</footer>
+
+<script id="table-data" type="application/json">{"headers":["基准 A（22:55 档）","基准 B（23:40 档）","基准 C（⛔ 00:00 档）","基准 D（00:22 档）","基准 E（09:05 档）","基准 F（10:10 档）","基准 G（✅ 10:47 档）","基准 H（✅ 10:26 档）","类别","口径与来源"],"rows":[{"cat":"配置","cells":[{"t":"-c 262144 / --parallel 1","h":"<code>-c 262144<\/code> / <code>--parallel 1<\/code>"},{"t":"同左","h":"同左"},{"t":"-c 524288 / --parallel 2","h":"<strong><code>-c 524288<\/code> / <code>--parallel 2<\/code><\/strong>"},{"t":"-c 524288 / --parallel 1","h":"<strong><code>-c 524288<\/code> / <code>--parallel 1<\/code><\/strong>"},{"t":"-c 786432 / --parallel 3（每槽 262144）","h":"<strong><code>-c 786432<\/code> / <code>--parallel 3<\/code>（每槽 262144）<\/strong>"},{"t":"同 E","h":"<strong>同 E<\/strong>"},{"t":"同 E","h":"<strong>同 E<\/strong>"},{"t":"-c 524288 / --parallel 2（每槽 262144）","h":"<strong><code>-c 524288<\/code> / <code>--parallel 2<\/code>（每槽 262144）<\/strong>"},{"t":"配置","h":"配置"},{"t":"C 每槽 262144；D 每槽 524288；E/F/G 每槽 262144 × 3 槽；H 每槽 262144 × 2 槽","h":"C 每槽 262144；D 每槽 524288；<strong>E/F/G 每槽 262144 × 3 槽；H 每槽 262144 × 2 槽<\/strong>"}]},{"cat":"配置","cells":[{"t":"-ctkd q8_0 / -ctvd q8_0","h":"<code>-ctkd q8_0<\/code> / <code>-ctvd q8_0<\/code>"},{"t":"-ctkd f16 / -ctvd f16","h":"<code>-ctkd f16<\/code> / <code>-ctvd f16<\/code>"},{"t":"-ctkd f16 / -ctvd f16","h":"<code>-ctkd f16<\/code> / <code>-ctvd f16<\/code>"},{"t":"-ctkd f16 / -ctvd f16","h":"<code>-ctkd f16<\/code> / <code>-ctvd f16<\/code>"},{"t":"-ctkd f16 / -ctvd f16","h":"<code>-ctkd f16<\/code> / <code>-ctvd f16<\/code>"},{"t":"同 E","h":"同 E"},{"t":"同 E","h":"同 E"},{"t":"同 E","h":"同 E"},{"t":"配置","h":"配置"},{"t":"草稿 KV 类型（E/F/G/H 与 B/D 同）","h":"草稿 KV 类型（E/F/G/H 与 B/D 同）"}]},{"cat":"配置","cells":[{"t":"-ctk q8_0 / -ctv q4_0","h":"<code>-ctk q8_0<\/code> / <code>-ctv q4_0<\/code>"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"-ctk q4_0 / -ctv q4_0","h":"<strong><code>-ctk q4_0<\/code> / <code>-ctv q4_0<\/code><\/strong>"},{"t":"同 E","h":"同 E"},{"t":"-ctk q8_0 / -ctv q4_0（改回 A~D 口径）","h":"<strong><code>-ctk q8_0<\/code> / <code>-ctv q4_0<\/code><\/strong>（改回 A~D 口径）"},{"t":"同 G","h":"同 G"},{"t":"配置","h":"配置"},{"t":"主模型 KV 类型（只有 E/F 压到 4bit；G 换回 8bit K；H 同 G）","h":"主模型 KV 类型（<strong>只有 E/F 压到 4bit<\/strong>；G 换回 8bit K；H 同 G）"}]},{"cat":"配置","cells":[{"t":"不加载 mmproj","h":"不加载 mmproj"},{"t":"--mmproj … --no-mmproj-offload","h":"<code>--mmproj … --no-mmproj-offload<\/code>"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"不加载","h":"<strong>不加载<\/strong>"},{"t":"--mmproj … --no-mmproj-offload","h":"<strong><code>--mmproj … --no-mmproj-offload<\/code><\/strong>"},{"t":"同 F","h":"同 F"},{"t":"同 F","h":"同 F"},{"t":"配置","h":"配置"},{"t":"视觉投影器（CPU offload）；E 关闭、F/G/H 加回","h":"视觉投影器（CPU offload）；E 关闭、F/G/H 加回"}]},{"cat":"配置","cells":[{"t":"--lora","h":"<code>--lora<\/code>"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"不传","h":"<strong>不传<\/strong>"},{"t":"--lora","h":"<strong><code>--lora<\/code><\/strong>"},{"t":"同 F","h":"同 F"},{"t":"同 F","h":"同 F"},{"t":"配置","h":"配置"},{"t":"多语言 fix LoRA；E 关闭、F/G/H 加回","h":"多语言 fix LoRA；E 关闭、F/G/H 加回"}]},{"cat":"配置","cells":[{"t":"--spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.9","h":"<code>--spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.9<\/code>"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"同左","h":"同左"},{"t":"同 E","h":"同 E"},{"t":"同 E","h":"同 E"},{"t":"同 E","h":"同 E"},{"t":"配置","h":"配置"},{"t":"投机解码参数（各档口径一致，出字 t/s 可比）","h":"投机解码参数（<strong>各档口径一致，出字 t/s 可比<\/strong>）"}]},{"cat":"配置","cells":[{"t":"-b 32768 / -ub 32768（实测生效 32768）","h":"<code>-b 32768<\/code> / <code>-ub 32768<\/code>（实测生效 32768）"},{"t":"同左（实测生效 32768）","h":"同左（实测生效 32768）"},{"t":"-ub 32768 申请失败 → 降级 16384","h":"<strong><code>-ub 32768<\/code> 申请失败 → 降级 16384<\/strong>"},{"t":"-ub 32768（实测生效 32768，无降级）","h":"<strong><code>-ub 32768<\/code>（实测生效 32768，无降级）<\/strong>"},{"t":"-b 2048 / -ub 512（实测生效 512，无降级）","h":"<strong><code>-b 2048<\/code> / <code>-ub 512<\/code>（实测生效 512，无降级）<\/strong>"},{"t":"-b 8192 / -ub 4096（实测生效 4096，无降级）","h":"<strong><code>-b 8192<\/code> / <code>-ub 4096<\/code>（实测生效 4096，无降级）<\/strong>"},{"t":"同 F（实测生效 4096，无降级）","h":"<strong>同 F<\/strong>（实测生效 4096，无降级）"},{"t":"-b 32768 / -ub 32768（申请失败 → 16384 失败 → 生效 8192，回退 2 次）","h":"<strong><code>-b 32768<\/code> / <code>-ub 32768<\/code>（申请失败 → 16384 失败 → 生效 8192，回退 2 次）<\/strong>"},{"t":"配置","h":"配置"},{"t":"C 档有降级；H 档回退 2 次 32768 → 16384 → 8192（与源码减半回退链一致）；D/E/F/G 档无此行","h":"C 档有降级；<strong>H 档回退 2 次 32768 → 16384 → 8192（与源码减半回退链一致）<\/strong>；<strong>D/E/F/G 档无此行<\/strong>"}]},{"cat":"显存","cells":[{"t":"31.15 GiB / 47.98 GiB（64.9%）","h":"<strong>31.15 GiB / 47.98 GiB（64.9%）<\/strong>"},{"t":"31.52 GiB / 47.98 GiB（65.7%）","h":"<strong>31.52 GiB / 47.98 GiB（65.7%）<\/strong>"},{"t":"47.84 GiB / 47.98 GiB（99.7%）","h":"<strong>47.84 GiB / 47.98 GiB（99.7%）<\/strong>"},{"t":"34.94 GiB / 47.98 GiB（72.8%）","h":"<strong>34.94 GiB / 47.98 GiB（72.8%）<\/strong>"},{"t":"34.56 GiB / 47.98 GiB（72.0%）","h":"<strong>34.56 GiB / 47.98 GiB（72.0%）<\/strong>"},{"t":"41.46 GiB / 47.98 GiB（86.4%）","h":"<strong>41.46 GiB / 47.98 GiB（86.4%）<\/strong>"},{"t":"46.60 GiB / 47.98 GiB（97.1%）","h":"<strong>46.60 GiB / 47.98 GiB（97.1%）<\/strong>"},{"t":"46.13 GiB / 47.98 GiB（96.1%）","h":"<strong>46.13 GiB / 47.98 GiB（96.1%）<\/strong>"},{"t":"显存","h":"显存"},{"t":"全卡 mem_info_vram_used / _total（C 档余量仅 0.14 GiB；G 档只余 1.38 GiB；H 档余 1.85 GiB）","h":"全卡 <code>mem_info_vram_used<\/code> / <code>_total<\/code>（C 档余量仅 0.14 GiB；<strong>G 档只余 1.38 GiB；H 档余 1.85 GiB<\/strong>）"}]},{"cat":"显存","cells":[{"t":"30.87 GiB","h":"<strong>30.87 GiB<\/strong>"},{"t":"31.23 GiB","h":"<strong>31.23 GiB<\/strong>"},{"t":"47.46 GiB（49,770,944 KiB）","h":"<strong>47.46 GiB<\/strong>（49,770,944 KiB）"},{"t":"34.62 GiB（36,307,972 KiB）","h":"<strong>34.62 GiB<\/strong>（36,307,972 KiB）"},{"t":"34.27 GiB（35,935,964 KiB）","h":"<strong>34.27 GiB<\/strong>（35,935,964 KiB）"},{"t":"41.17 GiB（43,176,272 KiB）","h":"<strong>41.17 GiB<\/strong>（43,176,272 KiB）"},{"t":"46.36 GiB（48,609,120 KiB）","h":"<strong>46.36 GiB<\/strong>（48,609,120 KiB）"},{"t":"45.89 GiB（48,120,080 KiB）","h":"<strong>45.89 GiB<\/strong>（48,120,080 KiB）"},{"t":"显存","h":"显存"},{"t":"进程独占 VRAM（drm-resident-vram）","h":"进程独占 VRAM（<code>drm-resident-vram<\/code>）"}]},{"cat":"显存","cells":[{"t":"16.83 GiB","h":"<strong>16.83 GiB<\/strong>"},{"t":"16.46 GiB","h":"<strong>16.46 GiB<\/strong>"},{"t":"0.14 GiB","h":"<strong>0.14 GiB<\/strong>"},{"t":"13.04 GiB","h":"<strong>13.04 GiB<\/strong>"},{"t":"13.42 GiB","h":"<strong>13.42 GiB<\/strong>"},{"t":"6.52 GiB","h":"<strong>6.52 GiB<\/strong>"},{"t":"1.38 GiB","h":"<strong>1.38 GiB<\/strong>"},{"t":"1.85 GiB","h":"<strong>1.85 GiB<\/strong>"},{"t":"显存","h":"显存"},{"t":"全卡空闲（总量 − 已用）","h":"全卡空闲（总量 − 已用）"}]},{"cat":"显存","cells":[{"t":"16.92 GiB（free 17328 MiB）","h":"<strong>16.92 GiB<\/strong>（<code>free 17328 MiB<\/code>）"},{"t":"16.57 GiB（free 16964 MiB）","h":"<strong>16.57 GiB<\/strong>（<code>free 16964 MiB<\/code>）"},{"t":"启动时 余 0.22 GiB","h":"启动时 <strong>余 0.22 GiB<\/strong>"},{"t":"13.25 GiB（free 13564 MiB）","h":"<strong>13.25 GiB<\/strong>（<code>free 13564 MiB<\/code>）"},{"t":"13.52 GiB（free 13847 MiB，跑完后）","h":"<strong>13.52 GiB<\/strong>（<code>free 13847 MiB<\/code>，跑完后）"},{"t":"6.63 GiB（free 6787 MiB）","h":"<strong>6.63 GiB<\/strong>（<code>free 6787 MiB<\/code>）"},{"t":"1.45 GiB（free 1487 MiB）","h":"<strong>1.45 GiB<\/strong>（<code>free 1487 MiB<\/code>）"},{"t":"1.99 GiB（free 2042 MiB）","h":"<strong>1.99 GiB<\/strong>（<code>free 2042 MiB<\/code>）"},{"t":"显存","h":"显存"},{"t":"服务端自报 [mem] gpu ROCm0: free","h":"服务端自报 <code>[mem] gpu ROCm0: free<\/code>"}]},{"cat":"显存","cells":[{"t":"2.78 GiB（kv 2843 MiB，1 槽）","h":"<strong>2.78 GiB<\/strong>（<code>kv 2843 MiB<\/code>，1 槽）"},{"t":"2.78 GiB（kv 2843 MiB，1 槽）","h":"<strong>2.78 GiB<\/strong>（<code>kv 2843 MiB<\/code>，1 槽）"},{"t":"≈5.56 GiB（2 槽 × 2843 MiB，推算；实测自报 kv 0 MiB）","h":"<strong>≈5.56 GiB<\/strong>（2 槽 × 2843 MiB，推算；实测自报 <code>kv 0 MiB<\/code>）"},{"t":"5.47 GiB（kv 5603 MiB，1 槽 512K）","h":"<strong>5.47 GiB<\/strong>（<code>kv 5603 MiB<\/code>，1 槽 512K）"},{"t":"6.20 GiB（kv 6346 MiB = 主 KV 5589 + 草稿 KV 757）","h":"<strong>6.20 GiB<\/strong>（<code>kv 6346 MiB<\/code> = 主 KV <strong>5589<\/strong> + 草稿 KV <strong>757<\/strong>）"},{"t":"6.20 GiB（kv 6346 MiB，与 E 相同）","h":"<strong>6.20 GiB<\/strong>（<code>kv 6346 MiB<\/code>，与 E 相同）"},{"t":"9.01 GiB（kv 9226 MiB = 主 KV 8280 + 草稿 KV 946，精确拆分见 机制分析）","h":"<strong>9.01 GiB<\/strong>（<code>kv 9226 MiB<\/code> = 主 KV <strong>8280<\/strong> + 草稿 KV <strong>946<\/strong>，精确拆分见 <a href=\"../benchmarks/机制分析.md\" target=\"_blank\" rel=\"noopener\">机制分析<\/a>）"},{"t":"6.01 GiB（kv 6151 MiB = 主 KV 5520 + 草稿 KV 631，2 槽 × 256K）","h":"<strong>6.01 GiB<\/strong>（<code>kv 6151 MiB<\/code> = 主 KV <strong>5520<\/strong> + 草稿 KV <strong>631<\/strong>，2 槽 × 256K）"},{"t":"显存","h":"显存"},{"t":"主模型 KV —— 槽位不增加 KV；G 档换回 q8_0 K 后主 KV 从 5400 涨到 8280 MiB；H 档 2 槽，KV 比 G 少 3.08 GiB","h":"<strong>主模型<\/strong> KV —— 槽位不增加 KV；G 档换回 q8_0 K 后主 KV 从 5400 涨到 8280 MiB；<strong>H 档 2 槽，KV 比 G 少 3.08 GiB<\/strong>"}]},{"cat":"显存","cells":[{"t":"36.28 GiB（model 37154 MiB）","h":"<strong>36.28 GiB<\/strong>（<code>model 37154 MiB<\/code>）"},{"t":"36.28 GiB","h":"<strong>36.28 GiB<\/strong>"},{"t":"同左","h":"同左"},{"t":"36.28 GiB","h":"<strong>36.28 GiB<\/strong>"},{"t":"36.28 GiB（model 37154 MiB）","h":"<strong>36.28 GiB<\/strong>（<code>model 37154 MiB<\/code>）"},{"t":"36.28 GiB（model 37154 MiB）","h":"<strong>36.28 GiB<\/strong>（<code>model 37154 MiB<\/code>）"},{"t":"36.28 GiB（model 37154 MiB）","h":"<strong>36.28 GiB<\/strong>（<code>model 37154 MiB<\/code>）"},{"t":"36.28 GiB（model 37154 MiB）","h":"<strong>36.28 GiB<\/strong>（<code>model 37154 MiB<\/code>）"},{"t":"显存","h":"显存"},{"t":"服务端自报磁盘权重分类（= 三分片实测 36.29 GiB）","h":"服务端自报磁盘权重分类（= 三分片实测 36.29 GiB）"}]},{"cat":"显存","cells":[{"t":"—","h":"—"},{"t":"—","h":"—"},{"t":"dense 17594, experts 19560（专家被放回 host）","h":"<code>dense 17594, experts 19560<\/code>（<strong>专家被放回 host<\/strong>）"},{"t":"dense 37154, experts 0（专家未被放回 host）","h":"<code>dense 37154, experts 0<\/code>（<strong>专家未被放回 host<\/strong>）"},{"t":"dense 37154, experts 0","h":"<code>dense 37154, experts 0<\/code>"},{"t":"dense 37154, experts 0","h":"<code>dense 37154, experts 0<\/code>"},{"t":"dense 37154, experts 0","h":"<code>dense 37154, experts 0<\/code>"},{"t":"dense 37154, experts 0","h":"<code>dense 37154, experts 0<\/code>"},{"t":"显存","h":"显存"},{"t":"权重布局分类 —— E/F/G/H 档 experts 0 → 无 host-resident 专家 → 专家池无从创建","h":"权重布局分类 —— <strong>E/F/G/H 档 <code>experts 0<\/code> → 无 host-resident 专家 → 专家池无从创建<\/strong>"}]},{"cat":"显存","cells":[{"t":"—","h":"—"},{"t":"—","h":"—"},{"t":"pool 3088/24267 experts (47110 MiB)","h":"<strong><code>pool 3088/24267 experts (47110 MiB)<\/code><\/strong>"},{"t":"无 pool 字段","h":"<strong>无 pool 字段<\/strong>"},{"t":"无 pool 字段","h":"<strong>无 pool 字段<\/strong>"},{"t":"无 pool 字段","h":"<strong>无 pool 字段<\/strong>"},{"t":"无 pool 字段","h":"<strong>无 pool 字段<\/strong>"},{"t":"无 pool 字段","h":"<strong>无 pool 字段<\/strong>"},{"t":"显存","h":"显存"},{"t":"MoE 专家缓存池 —— C 档吃掉 47 GiB，D/E/F/G/H 档未启用","h":"<strong>MoE 专家缓存池 —— C 档吃掉 47 GiB，D/E/F/G/H 档未启用<\/strong>"}]},{"cat":"显存","cells":[{"t":"0.03 GiB（GTT 36,032,512 B）","h":"<strong>0.03 GiB<\/strong>（GTT 36,032,512 B）"},{"t":"0.03 GiB","h":"<strong>0.03 GiB<\/strong>"},{"t":"同左","h":"同左"},{"t":"0.03 GiB","h":"<strong>0.03 GiB<\/strong>"},{"t":"0.03 GiB（36,032,512 B）","h":"<strong>0.03 GiB<\/strong>（36,032,512 B）"},{"t":"0.03 GiB（36,032,512 B）","h":"<strong>0.03 GiB<\/strong>（36,032,512 B）"},{"t":"0.03 GiB（36,032,512 B）","h":"<strong>0.03 GiB<\/strong>（36,032,512 B）"},{"t":"0.03 GiB（36,032,512 B）","h":"<strong>0.03 GiB<\/strong>（36,032,512 B）"},{"t":"显存","h":"显存"},{"t":"GTT 几乎未用 → pinned 走 mlock / 主机 RAM","h":"GTT 几乎未用 → pinned 走 mlock / 主机 RAM"}]},{"cat":"内存","cells":[{"t":"26 GiB / 60 GiB used","h":"<strong>26 GiB / 60 GiB used<\/strong>"},{"t":"27 GiB / 60 GiB used","h":"<strong>27 GiB / 60 GiB used<\/strong>"},{"t":"58 GiB / 60 GiB used（free 578 MiB）","h":"<strong>58 GiB / 60 GiB used<\/strong>（free 578 MiB）"},{"t":"19 GiB / 60 GiB used（free 19 GiB）","h":"<strong>19 GiB / 60 GiB used<\/strong>（free 19 GiB）"},{"t":"19 GiB / 60 GiB used（free 17 GiB）","h":"<strong>19 GiB / 60 GiB used<\/strong>（free 17 GiB）"},{"t":"23 GiB / 60 GiB used（free 13 GiB）","h":"<strong>23 GiB / 60 GiB used<\/strong>（free 13 GiB）"},{"t":"23 GiB / 60 GiB used（free 14 GiB）","h":"<strong>23 GiB / 60 GiB used<\/strong>（free 14 GiB）"},{"t":"25 GiB / 60 GiB used（free 767 MiB）","h":"<strong>25 GiB / 60 GiB used<\/strong>（free 767 MiB）"},{"t":"内存","h":"内存"},{"t":"系统级 free -h","h":"系统级 <code>free -h<\/code>"}]},{"cat":"内存","cells":[{"t":"33 GiB available","h":"<strong>33 GiB available<\/strong>"},{"t":"33 GiB available","h":"<strong>33 GiB available<\/strong>"},{"t":"2.1 GiB available","h":"<strong>2.1 GiB available<\/strong>"},{"t":"40 GiB available","h":"<strong>40 GiB available<\/strong>"},{"t":"40 GiB available","h":"<strong>40 GiB available<\/strong>"},{"t":"36 GiB available","h":"<strong>36 GiB available<\/strong>"},{"t":"36 GiB available","h":"<strong>36 GiB available<\/strong>"},{"t":"35 GiB available","h":"<strong>35 GiB available<\/strong>"},{"t":"内存","h":"内存"},{"t":"真实余量 —— C 档几乎耗尽","h":"真实余量 —— C 档几乎耗尽"}]},{"cat":"内存","cells":[{"t":"62 MiB / 8.0 GiB swap","h":"<strong>62 MiB / 8.0 GiB swap<\/strong>"},{"t":"62 MiB / 8.0 GiB swap","h":"<strong>62 MiB / 8.0 GiB swap<\/strong>"},{"t":"3.5 GiB / 8.0 GiB swap（持续增长）","h":"<strong>3.5 GiB / 8.0 GiB swap（持续增长）<\/strong>"},{"t":"77 MiB / 8.0 GiB swap","h":"<strong>77 MiB / 8.0 GiB swap<\/strong>"},{"t":"0 B / 8.0 GiB swap","h":"<strong>0 B / 8.0 GiB swap<\/strong>"},{"t":"0 B / 8.0 GiB swap","h":"<strong>0 B / 8.0 GiB swap<\/strong>"},{"t":"56 KiB / 8.0 GiB swap","h":"<strong>56 KiB / 8.0 GiB swap<\/strong>"},{"t":"456 KiB / 8.0 GiB swap","h":"<strong>456 KiB / 8.0 GiB swap<\/strong>"},{"t":"内存","h":"内存"},{"t":"E/F/G/H 档全程 ≈0 swap","h":"<strong>E/F/G/H 档全程 ≈0 swap<\/strong>"}]},{"cat":"内存","cells":[{"t":"47.18 GiB（VmRSS 49,467,780 kB）","h":"<strong>47.18 GiB<\/strong>（VmRSS 49,467,780 kB）"},{"t":"47.55 GiB（49,862,316 kB）","h":"<strong>47.55 GiB<\/strong>（49,862,316 kB）"},{"t":"58.50 GiB（61,344,544 kB）+ VmSwap 1.97 GiB","h":"<strong>58.50 GiB<\/strong>（61,344,544 kB）+ <strong>VmSwap 1.97 GiB<\/strong>"},{"t":"39.74 GiB（41,668,860 kB），VmSwap 0","h":"<strong>39.74 GiB<\/strong>（41,668,860 kB），VmSwap 0"},{"t":"39.90 GiB（41,833,216 kB），VmSwap 0","h":"<strong>39.90 GiB<\/strong>（41,833,216 kB），VmSwap 0"},{"t":"43.79 GiB（45,921,188 kB），VmSwap 0","h":"<strong>43.79 GiB<\/strong>（45,921,188 kB），VmSwap 0"},{"t":"43.83 GiB（45,945,888 kB），VmSwap 0","h":"<strong>43.83 GiB<\/strong>（45,945,888 kB），VmSwap 0"},{"t":"42.29 GiB（44,348,480 kB），VmSwap 0","h":"<strong>42.29 GiB<\/strong>（44,348,480 kB），VmSwap 0"},{"t":"内存","h":"内存"},{"t":"进程 RSS —— C 档进程自身被换出 1.97 GiB，D/E/F/G/H 档为 0（H 档测试结束涨至 54.61 GiB，系 RAM cache 驻留，见「跑完基准后的稳态」行）","h":"进程 RSS —— <strong>C 档进程自身被换出 1.97 GiB，D/E/F/G/H 档为 0<\/strong>（H 档测试结束涨至 54.61 GiB，系 RAM cache 驻留，见「跑完基准后的稳态」行）"}]},{"cat":"内存","cells":[{"t":"22.92 / 22.75 / 1.51 GiB","h":"<strong>22.92 / 22.75 / 1.51 GiB<\/strong>"},{"t":"23.88 / 22.23 / 1.44 GiB","h":"<strong>23.88 / 22.23 / 1.44 GiB<\/strong>"},{"t":"40.62 GiB（Anonymous 42,589,988 kB）","h":"<strong>40.62 GiB<\/strong>（Anonymous 42,589,988 kB）"},{"t":"16.27 / 22.11 / 1.37 GiB","h":"<strong>16.27 / 22.11 / 1.37 GiB<\/strong>"},{"t":"15.98 / 22.33 / 1.59 GiB","h":"<strong>15.98 / 22.33 / 1.59 GiB<\/strong>"},{"t":"16.60 / 22.30 / 4.90 GiB","h":"<strong>16.60 / 22.30 / 4.90 GiB<\/strong>"},{"t":"16.60 / 22.30 / 4.90 GiB","h":"<strong>16.60 / 22.30 / 4.90 GiB<\/strong>"},{"t":"15.81 / 19.30 / 7.19 GiB","h":"<strong>15.81 / 19.30 / 7.19 GiB<\/strong>"},{"t":"内存","h":"内存"},{"t":"RssAnon / RssFile / RssShmem —— F/G 档 RssShmem 4.90 GiB、H 档 7.19 GiB（ub 8192 的 compute buffer 更大，比 G 档多 2.29 GiB）、E 档 1.59 = 大 ubatch 的共享缓冲","h":"<code>RssAnon<\/code> / <code>RssFile<\/code> / <code>RssShmem<\/code> —— <strong>F/G 档 RssShmem 4.90 GiB、H 档 7.19 GiB（ub 8192 的 compute buffer 更大，比 G 档多 2.29 GiB）、E 档 1.59 = 大 ubatch 的共享缓冲<\/strong>"}]},{"cat":"内存","cells":[{"t":"23.01 / 24.16 GiB","h":"<strong>23.01 / 24.16 GiB<\/strong>"},{"t":"22.49 / 25.07 GiB","h":"<strong>22.49 / 25.07 GiB<\/strong>"},{"t":"4.05 / 54.46 GiB","h":"<strong>4.05 / 54.46 GiB<\/strong>"},{"t":"22.06 / 16.86 GiB","h":"<strong>22.06 / 16.86 GiB<\/strong>"},{"t":"22.58 / 17.31 GiB","h":"<strong>22.58 / 17.31 GiB<\/strong>"},{"t":"22.55 / 21.24 GiB","h":"<strong>22.55 / 21.24 GiB<\/strong>"},{"t":"22.57 / 21.24 GiB","h":"<strong>22.57 / 21.24 GiB<\/strong>"},{"t":"19.55 / 22.74 GiB","h":"<strong>19.55 / 22.74 GiB<\/strong>"},{"t":"内存","h":"内存"},{"t":"Private_Clean（GGUF 只读映射）/ Private_Dirty —— C 档只读映射被驱逐 82%，D/E/F/G 档 21.48~21.76 GiB 全常驻；H 档 19.55 GiB（GGUF 常驻 18.97 GiB，比其他档少约 2.8 GiB，原因未定位）","h":"<code>Private_Clean<\/code>（GGUF 只读映射）/ <code>Private_Dirty<\/code> —— <strong>C 档只读映射被驱逐 82%，D/E/F/G 档 21.48~21.76 GiB 全常驻；H 档 19.55 GiB（GGUF 常驻 18.97 GiB，比其他档少约 2.8 GiB，原因未定位）<\/strong>"}]},{"cat":"内存","cells":[{"t":"0 / 0（Locked / VmSwap）","h":"<strong>0 / 0<\/strong>（Locked / VmSwap）"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"19.90 GiB Locked / 1.97 GiB VmSwap","h":"<strong>19.90 GiB Locked / 1.97 GiB VmSwap<\/strong>"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"0 / 0","h":"<strong>0 / 0<\/strong>"},{"t":"内存","h":"内存"},{"t":"C 档 MoE expert cache shared with the draft context 把专家权重 mlock 住；D/E/F/G/H 档无该机制","h":"C 档 <code>MoE expert cache shared with the draft context<\/code> 把专家权重 mlock 住；<strong>D/E/F/G/H 档无该机制<\/strong>"}]},{"cat":"内存","cells":[{"t":"103.3 / 102.4 GiB，53 线程","h":"<strong>103.3 / 102.4 GiB，53 线程<\/strong>"},{"t":"101.0 / 101.0 GiB，53 线程","h":"<strong>101.0 / 101.0 GiB，53 线程<\/strong>"},{"t":"121.6 GiB，70 线程","h":"<strong>121.6 GiB，70 线程<\/strong>"},{"t":"89.1 / 89.1 GiB，53 线程","h":"<strong>89.1 / 89.1 GiB，53 线程<\/strong>"},{"t":"88.25 / 88.19 GiB，53 线程","h":"<strong>88.25 / 88.19 GiB，53 线程<\/strong>"},{"t":"99.39 / 99.39 GiB，53 线程","h":"<strong>99.39 / 99.39 GiB，53 线程<\/strong>"},{"t":"104.67 / 104.67 GiB，53 线程","h":"<strong>104.67 / 104.67 GiB，53 线程<\/strong>"},{"t":"106.22 / 106.22 GiB，53 线程","h":"<strong>106.22 / 106.22 GiB，53 线程<\/strong>"},{"t":"内存","h":"内存"},{"t":"VmPeak / VmSize / 线程数","h":"<code>VmPeak<\/code> / <code>VmSize<\/code> / 线程数"}]},{"cat":"prefill","cells":[{"t":"5021 t/s（8 次均值）","h":"<strong>5021 t/s<\/strong>（8 次均值）"},{"t":"5010 t/s（5 次均值）","h":"<strong>5010 t/s<\/strong>（5 次均值）"},{"t":"⛔ ~350 t/s（部分实测，推算 256K 整轮 ≈ 730 s）","h":"<strong>⛔ ~350 t/s<\/strong>（部分实测，推算 256K 整轮 ≈ 730 s）"},{"t":"5013 t/s（5 次均值，4980.2 ~ 5061.9）","h":"<strong>5013 t/s<\/strong>（5 次均值，4980.2 ~ 5061.9）"},{"t":"1731.9 t/s（5 次均值，1620.9 ~ 1888.9）","h":"<strong>1731.9 t/s<\/strong>（5 次均值，1620.9 ~ 1888.9）"},{"t":"2943.9 t/s（3 次均值，2645.2 ~ 3274.5）","h":"<strong>2943.9 t/s<\/strong>（3 次均值，2645.2 ~ 3274.5）"},{"t":"2897.7 t/s（3 次均值，2605.0 ~ 3232.4）","h":"<strong>2897.7 t/s<\/strong>（3 次均值，2605.0 ~ 3232.4）"},{"t":"2189.0 t/s（3 次均值，1737.7 ~ 2920.5）","h":"<strong>2189.0 t/s<\/strong>（3 次均值，1737.7 ~ 2920.5）"},{"t":"prefill","h":"prefill"},{"t":"256K 冷预填 —— C 档慢约 14 倍；E 档比 D 慢 65.4%；F 档比 E 快 70.0%、比 D 仍慢 41.3%；G 档换回 q8_0 K 后 −1.6%，几乎没变；H 档 vs G −24.5%；H 档 256K prefill 存在三档可重复波动（低 ~1728~1915 重启后前 2 轮 / 中 ~2906~2929 / 快 ~3258~3300 运行中；预热后 3 轮均值可到 3045，见 H 明细「三档结论」）","h":"256K 冷预填 —— <strong>C 档慢约 14 倍；E 档比 D 慢 65.4%；F 档比 E 快 70.0%、比 D 仍慢 41.3%；G 档换回 q8_0 K 后 −1.6%，几乎没变；H 档 vs G −24.5%；H 档 256K prefill 存在三档可重复波动（低 ~1728~1915 重启后前 2 轮 / 中 ~2906~2929 / 快 ~3258~3300 运行中；预热后 3 轮均值可到 3045，见 H 明细「三档结论」）<\/strong>"}]},{"cat":"prefill","cells":[{"t":"50.4 ~ 51.3 s","h":"<strong>50.4 ~ 51.3 s<\/strong>"},{"t":"50.7 ~ 51.5 s","h":"<strong>50.7 ~ 51.5 s<\/strong>"},{"t":"⛔ 455.88 s 只跑到 62%","h":"<strong>⛔ 455.88 s 只跑到 62%<\/strong>"},{"t":"50.6 ~ 51.4 s","h":"<strong>50.6 ~ 51.4 s<\/strong>"},{"t":"135.5 ~ 157.9 s","h":"<strong>135.5 ~ 157.9 s<\/strong>"},{"t":"78.2 ~ 96.8 s","h":"<strong>78.2 ~ 96.8 s<\/strong>"},{"t":"79.2 ~ 98.3 s","h":"<strong>79.2 ~ 98.3 s<\/strong>"},{"t":"87.7 ~ 147.3 s","h":"<strong>87.7 ~ 147.3 s<\/strong>"},{"t":"prefill","h":"prefill"},{"t":"预填耗时","h":"预填耗时"}]},{"cat":"prefill","cells":[{"t":"5723 → 5085 t/s（−11%）","h":"<strong>5723 → 5085 t/s（−11%）<\/strong>"},{"t":"同量级","h":"同量级"},{"t":"293.9 → 351.0 t/s（16K → 160K 段，缓慢爬升）","h":"<strong>293.9 → 351.0 t/s<\/strong>（16K → 160K 段，缓慢爬升）"},{"t":"5499.6 → 4984.8 t/s（−9.4%）","h":"<strong>5499.6 → 4984.8 t/s（−9.4%）<\/strong>"},{"t":"1939.1 → 1696.5 t/s（−12.5%）（32K→256K）","h":"<strong>1939.1 → 1696.5 t/s（−12.5%）<\/strong>（32K→256K）"},{"t":"3276.6 → 2647.5 t/s（−19.2%）（32K→256K）","h":"<strong>3276.6 → 2647.5 t/s（−19.2%）<\/strong>（32K→256K）"},{"t":"3278.7 → 2605.0 t/s（−20.5%）（32K→256K）","h":"<strong>3278.7 → 2605.0 t/s（−20.5%）<\/strong>（32K→256K）"},{"t":"−20.7%（32K 4165.1 → 256K 3303.1，cache_ram=0 补跑；预热后正常轮 −19%~−20%；低档轮后段崩塌 −53%~−55%）","h":"<strong>−20.7%<\/strong>（32K 4165.1 → 256K 3303.1，<code>cache_ram=0<\/code> 补跑；预热后正常轮 −19%~−20%；低档轮后段崩塌 −53%~−55%）"},{"t":"prefill","h":"prefill"},{"t":"预填分段速率（32K → 256K 段）—— E/F/G 档逐档变陡（−12.5% → −19.2% → −20.5%），形状一致；H 档正常轮与 F/G 同量级，但低档轮在 192K-256K 段崩塌到 ~1000 t/s（见 H 明细）","h":"预填分段速率（32K → 256K 段）—— <strong>E/F/G 档逐档变陡（−12.5% → −19.2% → −20.5%），形状一致；H 档正常轮与 F/G 同量级，但低档轮在 192K-256K 段崩塌到 ~1000 t/s（见 H 明细）<\/strong>"}]},{"cat":"prefill","cells":[{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"⛔ 启动期降级 1 次（32768 → 16384）","h":"<strong>⛔ 启动期降级 1 次（32768 → 16384）<\/strong>"},{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"0 次降级","h":"<strong>0 次降级<\/strong>"},{"t":"⚠️ 启动期回退 2 次（32768 → 16384 → 8192）","h":"<strong>⚠️ 启动期回退 2 次（32768 → 16384 → 8192）<\/strong>"},{"t":"prefill","h":"prefill"},{"t":"A/B/D/E/F/G 无 cudaMalloc failed / retrying with n_ubatch；C 降级 1 次，H 回退 2 次（与源码减半回退链一致）","h":"A/B/D/E/F/G 无 <code>cudaMalloc failed<\/code> / <code>retrying with n_ubatch<\/code>；C 降级 1 次，<strong>H 回退 2 次（与源码减半回退链一致）<\/strong>"}]},{"cat":"prefill","cells":[{"t":"3419.8 t/s","h":"<strong>3419.8 t/s<\/strong>"},{"t":"3383.7 t/s","h":"<strong>3383.7 t/s<\/strong>"},{"t":"未测（预填未完成即中止）","h":"<strong>未测<\/strong>（预填未完成即中止）"},{"t":"3332.6 t/s","h":"<strong>3332.6 t/s<\/strong>"},{"t":"1725.0 t/s","h":"<strong>1725.0 t/s<\/strong>"},{"t":"2325.4 t/s","h":"<strong>2325.4 t/s<\/strong>"},{"t":"2324.6 t/s","h":"<strong>2324.6 t/s<\/strong>"},{"t":"2742.7 t/s","h":"<strong>2742.7 t/s<\/strong>"},{"t":"prefill","h":"prefill"},{"t":"2048 token 短 prompt 对照（F/G 比 E 高约 35%、比 D 低约 30%；H 比 G +18.0%）","h":"2048 token 短 prompt 对照（<strong>F/G 比 E 高约 35%、比 D 低约 30%；H 比 G +18.0%<\/strong>）"}]},{"cat":"decode","cells":[{"t":"184 t/s 出字（161 ~ 196）","h":"<strong>184 t/s 出字<\/strong>（161 ~ 196）"},{"t":"175.5 t/s 出字（160.4 ~ 185.7）","h":"<strong>175.5 t/s 出字<\/strong>（160.4 ~ 185.7）"},{"t":"未测","h":"<strong>未测<\/strong>"},{"t":"162.6 t/s 出字（130.8 ~ 183.7）","h":"<strong>162.6 t/s 出字<\/strong>（130.8 ~ 183.7）"},{"t":"112.6 t/s 出字（98.8 ~ 125.4）","h":"<strong>112.6 t/s 出字<\/strong>（98.8 ~ 125.4）"},{"t":"111.5 t/s 出字（100.9 ~ 127.1）","h":"<strong>111.5 t/s 出字<\/strong>（100.9 ~ 127.1）"},{"t":"105.65 t/s 出字（98.1 ~ 113.9）","h":"<strong>105.65 t/s 出字<\/strong>（98.1 ~ 113.9）"},{"t":"101.09 t/s 出字（83.61 ~ 110.08）","h":"<strong>101.09 t/s 出字<\/strong>（83.61 ~ 110.08）"},{"t":"decode","h":"decode"},{"t":"含投机命中 token，客户端视角（G 比 F 低 5.2%、比 D 低 35.0%；H 比 G 低 4.3%）","h":"含投机命中 token，客户端视角（<strong>G 比 F 低 5.2%、比 D 低 35.0%；H 比 G 低 4.3%<\/strong>）"}]},{"cat":"decode","cells":[{"t":"44 步/s 真实前向（41.2 ~ 48.1）","h":"<strong>44 步/s 真实前向<\/strong>（41.2 ~ 48.1）"},{"t":"40 步/s 真实前向（35.7 ~ 42.0）","h":"<strong>40 步/s 真实前向<\/strong>（35.7 ~ 42.0）"},{"t":"未测","h":"<strong>未测<\/strong>"},{"t":"36.6 步/s 真实前向（29.1 ~ 40.2）","h":"<strong>36.6 步/s 真实前向<\/strong>（29.1 ~ 40.2）"},{"t":"26.05 步/s 真实前向（23.92 ~ 27.92）","h":"<strong>26.05 步/s 真实前向<\/strong>（23.92 ~ 27.92）"},{"t":"26.42 步/s 真实前向（23.66 ~ 29.79）","h":"<strong>26.42 步/s 真实前向<\/strong>（23.66 ~ 29.79）"},{"t":"25.17 步/s 真实前向（22.61 ~ 26.65）","h":"<strong>25.17 步/s 真实前向<\/strong>（22.61 ~ 26.65）"},{"t":"22.69 步/s 真实前向（18.29 ~ 25.26）","h":"<strong>22.69 步/s 真实前向<\/strong>（18.29 ~ 25.26）"},{"t":"decode","h":"decode"},{"t":"(predicted_n − draft 命中数) / 生成耗时（G 比 F 低 4.7%、比 D 低 31.2%；H 比 G 低 9.9%）","h":"(predicted_n − draft 命中数) / 生成耗时（<strong>G 比 F 低 4.7%、比 D 低 31.2%；H 比 G 低 9.9%<\/strong>）"}]},{"cat":"decode","cells":[{"t":"20.8 ~ 24.3 ms/步（均值 22.48）","h":"<strong>20.8 ~ 24.3 ms/步<\/strong>（均值 22.48）"},{"t":"23.8 ~ 28.0 ms/步（均值 25.06）","h":"<strong>23.8 ~ 28.0 ms/步<\/strong>（均值 25.06）"},{"t":"未测","h":"<strong>未测<\/strong>"},{"t":"24.9 ~ 34.3 ms/步（均值 27.71）","h":"<strong>24.9 ~ 34.3 ms/步<\/strong>（均值 27.71）"},{"t":"35.8 ~ 41.8 ms/步（均值 38.49）","h":"<strong>35.8 ~ 41.8 ms/步<\/strong>（均值 38.49）"},{"t":"33.6 ~ 42.3 ms/步（均值 38.20）","h":"<strong>33.6 ~ 42.3 ms/步<\/strong>（均值 38.20）"},{"t":"37.5 ~ 44.2 ms/步（均值 39.95）","h":"<strong>37.5 ~ 44.2 ms/步<\/strong>（均值 39.95）"},{"t":"39.59 ~ 54.68 ms/步（均值 45.02）","h":"<strong>39.59 ~ 54.68 ms/步<\/strong>（均值 45.02）"},{"t":"decode","h":"decode"},{"t":"长上下文单步真实前向成本（G 比 F 高 4.6%、比 D 高 44.2%；H 比 G 高 12.7%）","h":"长上下文单步真实前向成本（<strong>G 比 F 高 4.6%、比 D 高 44.2%；H 比 G 高 12.7%<\/strong>）"}]},{"cat":"decode","cells":[{"t":"15.5 ~ 20.1 ms/步","h":"<strong>15.5 ~ 20.1 ms/步<\/strong>"},{"t":"20.00 ms/步","h":"<strong>20.00 ms/步<\/strong>"},{"t":"未测","h":"<strong>未测<\/strong>"},{"t":"21.11 ms/步","h":"<strong>21.11 ms/步<\/strong>"},{"t":"34.42 ms/步","h":"<strong>34.42 ms/步<\/strong>"},{"t":"32.03 ms/步","h":"<strong>32.03 ms/步<\/strong>"},{"t":"33.51 ms/步","h":"<strong>33.51 ms/步<\/strong>"},{"t":"27.72 ms/步","h":"<strong>27.72 ms/步<\/strong>"},{"t":"decode","h":"decode"},{"t":"2K 短上下文单步成本（G 比 F 高 4.6%、比 D 高 51.7%；H 比 G 低 17.3% —— ub 4096→8192 带来的唯一显著性能提升；G 的 2K 与 256K 仍接近 → 退化与上下文长度无关）","h":"2K 短上下文单步成本（<strong>G 比 F 高 4.6%、比 D 高 51.7%；H 比 G 低 17.3% —— ub 4096→8192 带来的唯一显著性能提升<\/strong>；G 的 2K 与 256K 仍接近 → <strong>退化与上下文长度无关<\/strong>）"}]},{"cat":"decode","cells":[{"t":"98.9% ~ 100% 草稿接受率","h":"<strong>98.9% ~ 100% 草稿接受率<\/strong>"},{"t":"100% 草稿接受率","h":"<strong>100% 草稿接受率<\/strong>"},{"t":"未测","h":"<strong>未测<\/strong>"},{"t":"100% 草稿接受率（mean len 4.90 ~ 4.96）","h":"<strong>100% 草稿接受率<\/strong>（mean len 4.90 ~ 4.96）"},{"t":"100% 草稿接受率（mean len 4.94 ~ 4.98；2K 轮 99.5%）","h":"<strong>100% 草稿接受率<\/strong>（mean len 4.94 ~ 4.98；2K 轮 99.5%）"},{"t":"100% 草稿接受率（mean len 4.88 ~ 5.00；2K 轮 100%）","h":"<strong>100% 草稿接受率<\/strong>（mean len 4.88 ~ 5.00；2K 轮 100%）"},{"t":"99.0% ~ 100% 草稿接受率（mean len 4.79 ~ 4.94）","h":"<strong>99.0% ~ 100% 草稿接受率<\/strong>（mean len 4.79 ~ 4.94）"},{"t":"100% 草稿接受率（mean len 4.92 ~ 4.98）","h":"<strong>100% 草稿接受率<\/strong>（mean len 4.92 ~ 4.98）"},{"t":"decode","h":"decode"},{"t":"接受率数据缺失（C 档未完成任何一轮）","h":"接受率数据缺失（C 档未完成任何一轮）"}]},{"cat":"缓存","cells":[{"t":"21.5×（命中：2.42 s vs 52.10 s）","h":"<strong>21.5×<\/strong>（命中：2.42 s vs 52.10 s）"},{"t":"未命中（cache_n=0）","h":"未命中（<code>cache_n=0<\/code>）"},{"t":"服务端 prompt cache 直接被关成 0 MiB","h":"<strong>服务端 prompt cache 直接被关成 0 MiB<\/strong>"},{"t":"8192 MiB（正常启用，未被关）","h":"<strong>8192 MiB（正常启用，未被关）<\/strong>"},{"t":"0 MiB（--cache-ram 0 主动关闭）","h":"<strong>0 MiB（<code>--cache-ram 0<\/code> 主动关闭）<\/strong>"},{"t":"0 MiB（--cache-ram 0 主动关闭）","h":"<strong>0 MiB（<code>--cache-ram 0<\/code> 主动关闭）<\/strong>"},{"t":"0 MiB（--cache-ram 0 主动关闭）","h":"<strong>0 MiB<\/strong>（<code>--cache-ram 0<\/code> 主动关闭）"},{"t":"16384 MiB（--cache-ram 16384，⚠️ 带自 G 快照，G 实测时为 0）","h":"<strong>16384 MiB<\/strong>（<code>--cache-ram 16384<\/code>，⚠️ 带自 G 快照，G 实测时为 <code>0<\/code>）"},{"t":"缓存","h":"缓存"},{"t":"E/F/G 档按用户参数组关掉 RAM prompt cache；H 档带 16 GiB 启用 → G vs H 非严格单变量对比；cache_ram=0 对照复测证明对 prefill 无影响（2182.1 vs 2189.0），仅内存差异","h":"E/F/G 档按用户参数组关掉 RAM prompt cache；<strong>H 档带 16 GiB 启用 → G vs H 非严格单变量对比<\/strong>；<code>cache_ram=0<\/code> 对照复测证明对 prefill 无影响（2182.1 vs 2189.0），仅内存差异"}]},{"cat":"内存","cells":[{"t":"未记（基准 A/B 跑完后）","h":"<strong>未记（基准 A/B 跑完后）<\/strong>"},{"t":"27 GiB used / 33 GiB available","h":"<strong>27 GiB used / 33 GiB available<\/strong>"},{"t":"58 GiB used / 2.1 GiB available","h":"<strong>58 GiB used / 2.1 GiB available<\/strong>"},{"t":"27 GiB used / 32 GiB available（跑完 5 条 256K 后）","h":"<strong>27 GiB used / 32 GiB available<\/strong>（跑完 5 条 256K 后）"},{"t":"19 GiB used / 40 GiB available（跑完 5 条 256K 后）","h":"<strong>19 GiB used / 40 GiB available<\/strong>（跑完 5 条 256K 后）"},{"t":"23 GiB used / 36 GiB available（跑完 3 条 256K 后）","h":"<strong>23 GiB used / 36 GiB available<\/strong>（跑完 3 条 256K 后）"},{"t":"23 GiB used / 36 GiB available（跑完 3 条 256K 后）","h":"<strong>23 GiB used / 36 GiB available<\/strong>（跑完 3 条 256K 后）"},{"t":"22 GiB available（跑完 4 轮后，VmRSS 涨至 54.61 GiB）","h":"<strong>22 GiB available<\/strong>（跑完 4 轮后，VmRSS 涨至 54.61 GiB）"},{"t":"内存","h":"内存"},{"t":"跑完基准后的稳态（E/F/G 档没有 RAM prompt cache 增量；H 档 4 轮 256K 的 KV 写入 RAM cache，available 33.8 → 22.4 GiB、每轮约 −3.5 GiB；cache_ram=0 对照时稳定 32.6~33.0 GiB、不累积；16384 下跑满后稳定在 available ~16 GiB / VmRSS ~56.5 GiB，prompt cache 触及 16 GiB 上限后不再下降）","h":"跑完基准后的稳态（E/F/G 档没有 RAM prompt cache 增量；<strong>H 档 4 轮 256K 的 KV 写入 RAM cache，available 33.8 → 22.4 GiB、每轮约 −3.5 GiB<\/strong>；<code>cache_ram=0<\/code> 对照时稳定 32.6~33.0 GiB、不累积；16384 下跑满后稳定在 available ~16 GiB / VmRSS ~56.5 GiB，prompt cache 触及 16 GiB 上限后不再下降）"}]},{"cat":"内存","cells":[{"t":"未记（基准 A/B 跑完后）","h":"<strong>未记（基准 A/B 跑完后）<\/strong>"},{"t":"62 MiB swap","h":"<strong>62 MiB swap<\/strong>"},{"t":"3.5 GiB swap","h":"<strong>3.5 GiB swap<\/strong>"},{"t":"77 MiB swap","h":"<strong>77 MiB swap<\/strong>"},{"t":"0 B swap","h":"<strong>0 B swap<\/strong>"},{"t":"0 B swap（全程零增长）","h":"<strong>0 B swap<\/strong>（全程零增长）"},{"t":"56 KiB swap（全程零增长）","h":"<strong>56 KiB swap<\/strong>（全程零增长）"},{"t":"456 KiB swap（测试期间未见增长）","h":"<strong>456 KiB swap<\/strong>（测试期间未见增长）"},{"t":"内存","h":"内存"},{"t":"基准 E/F/G 跑完完整基准后 swap 零增长","h":"基准 E/F/G 跑完完整基准后 swap <strong>零增长<\/strong>"}]}],"cats":["配置","显存","内存","prefill","decode","缓存"],"colKeys":["A","B","C","D","E","F","G","H","CAT","NOTE"],"catIdx":8,"noteIdx":9}</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('table-data').textContent);
+  var headers = DATA.headers, rows = DATA.rows;           // rows[i] = {cells:[{t,h}], cat:''}
+  var CATS = DATA.cats;                                    // ['配置','显存',...]
+  var COL_KEYS = DATA.colKeys;                             // ['A','B',...] 与 headers 一一对应
+  var CAT_IDX = DATA.catIdx, NOTE_IDX = DATA.noteIdx;
+
+  var state = { q: '', cats: null, cols: {} };
+  CATS.forEach(function(c){ state.cats = state.cats || new Set(); state.cats.add(c); });
+  // 默认全部列可见
+  COL_KEYS.forEach(function(k){ state.cols[k] = true; });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var qInput = $('q'), tbody = $('tbody'), theadRow = $('theadRow');
+  var countEl = $('count'), emptyEl = $('empty'), scrollEl = $('scroll');
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* ---------- 渲染表头 ---------- */
+  function renderHead(){
+    var h = '';
+    headers.forEach(function(name, ci){
+      var key = COL_KEYS[ci] || ('c' + ci);
+      if (!state.cols[key]) { h += '<th data-key="' + key + '" hidden></th>'; return; }
+      var cls = (key === 'F') ? 'f7' : (key === 'G' ? 'fg' : (key === 'H' ? 'fh' : ''));
+      var m = name.match(/^(基准\s*[A-H])\s*(.*)$/);
+      var main = m ? m[1] : name, sub = m ? m[2].replace(/^（|）$/g, '') : '';
+      h += '<th data-key="' + key + '" class="' + cls + '">' + esc(main) +
+           (sub ? '<span class="thsub">' + esc(sub) + '</span>' : '') + '</th>';
+    });
+    theadRow.innerHTML = h;
+  }
+
+  /* ---------- 渲染筛选 chips ---------- */
+  function renderChips(){
+    var cg = $('catGroup');
+    var html = '<button class="chip" data-cat="__all" type="button" aria-pressed="' +
+      (state.cats.size === CATS.length ? 'true' : 'false') + '">全部<span class="n">' + rows.length + '</span></button>';
+    CATS.forEach(function(c){
+      var n = rows.filter(function(r){ return r.cat === c; }).length;
+      html += '<button class="chip" data-cat="' + esc(c) + '" type="button" aria-pressed="' +
+        (state.cats.has(c) ? 'true' : 'false') + '">' + esc(c) + '<span class="n">' + n + '</span></button>';
+    });
+    cg.innerHTML = '<span class="flabel">类别</span>' + html;
+    cg.querySelectorAll('.chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        var c = b.dataset.cat;
+        if (c === '__all') { state.cats = new Set(CATS); }
+        else if (state.cats.has(c)) { state.cats.delete(c); }
+        else { state.cats.add(c); }
+        renderChips(); renderBody();
+      });
+    });
+
+    var cg2 = $('colGroup');
+    var h2 = '<span class="flabel">列</span>';
+    headers.forEach(function(name, ci){
+      var key = COL_KEYS[ci];
+      var label = key === 'NOTE' ? '口径' : key === 'CAT' ? '类别' : key;
+      var extra = key === 'F' ? ' f7' : (key === 'G' ? ' fg' : (key === 'H' ? ' fh' : ''));
+      h2 += '<button class="chip colchip' + extra + '" data-key="' + key + '" type="button" aria-pressed="' +
+        (state.cols[key] ? 'true' : 'false') + '" title="' + esc(name) + '">' + esc(label) + '</button>';
+    });
+    cg2.innerHTML = h2;
+    cg2.querySelectorAll('.chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k = b.dataset.key;
+        state.cols[k] = !state.cols[k];
+        b.setAttribute('aria-pressed', state.cols[k] ? 'true' : 'false');
+        syncColumns();
+        applyFilters();
+      });
+    });
+  }
+
+  function syncColumns(){
+    var keys = [];
+    headers.forEach(function(_, ci){ keys.push(COL_KEYS[ci]); });
+    keys.forEach(function(k, ci){
+      var show = state.cols[k];
+      // 表头
+      var ths = theadRow.children;
+      if (ths[ci]) ths[ci].hidden = !show;
+      // 表体（延迟到渲染后）
+      tbody.querySelectorAll('tr').forEach(function(tr){
+        var td = tr.children[ci];
+        if (td) td.hidden = !show;
+      });
+    });
+  }
+
+  /* ---------- 渲染表体 ---------- */
+  function hl(text, q){
+    if (!q) return esc(text);
+    var lo = text.toLowerCase(), ql = q.toLowerCase(), out = '', i = 0;
+    while (true) {
+      var p = lo.indexOf(ql, i);
+      if (p < 0) { out += esc(text.slice(i)); break; }
+      out += esc(text.slice(i, p)) + '<mark>' + esc(text.slice(p, p + ql.length)) + '</mark>';
+      i = p + ql.length;
+    }
+    return out;
+  }
+
+  function cellClass(cell, ci, row){
+    var key = COL_KEYS[ci];
+    if (key === 'CAT') return 'cat';
+    if (key === 'NOTE') return 'note';
+    return /^—$|未测/.test(cell.t) ? 'bench unmeasured' : 'bench';
+  }
+
+  function renderBody(highlightQ){
+    var q = (highlightQ || '').trim().toLowerCase();
+    var html = '', shown = 0;
+    rows.forEach(function(r){
+      if (!state.cats.has(r.cat)) return;
+      if (q) {
+        var hay = r.cells.map(function(c){ return c.t; }).join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return;
+      }
+      shown++;
+      var tds = '';
+      r.cells.forEach(function(c, ci){
+        var key = COL_KEYS[ci];
+        var hidden = state.cols[key] ? '' : ' hidden';
+        var text = q ? hl(c.t, q) : c.h;
+        tds += '<td class="' + cellClass(c, ci, r) + '"' + hidden + '>' + text + '</td>';
+      });
+      html += '<tr>' + tds + '</tr>';
+    });
+    tbody.innerHTML = html;
+    emptyEl.hidden = shown > 0;
+    scrollEl.querySelector('table').style.display = shown > 0 ? '' : 'none';
+    var total = rows.length;
+    countEl.innerHTML = '显示 <b>' + shown + '</b> / ' + total + ' 行' +
+      (q || state.cats.size !== CATS.length || Object.keys(state.cols).some(function(k){ return !state.cols[k]; }) ? ' <span style="color:var(--accent)">（已筛选）</span>' : '');
+  }
+
+  function applyFilters(){
+    var q = qInput.value.trim();
+    $('searchWrap').classList.toggle('has-value', q.length > 0);
+    renderBody(q);
+  }
+
+  /* ---------- 事件 ---------- */
+  qInput.addEventListener('input', applyFilters);
+  qInput.addEventListener('keydown', function(e){ if (e.key === 'Escape') { qInput.value = ''; applyFilters(); } });
+  $('clearBtn').addEventListener('click', function(){ qInput.value = ''; applyFilters(); qInput.focus(); });
+  function resetAll(){
+    qInput.value = '';
+    state.cats = new Set(CATS);
+    headers.forEach(function(_, ci){ state.cols[COL_KEYS[ci]] = true; });
+    renderChips(); renderHead(); applyFilters();
+  }
+  $('resetBtn').addEventListener('click', resetAll);
+  $('emptyReset').addEventListener('click', resetAll);
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== qInput && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+      e.preventDefault(); qInput.focus(); qInput.select();
+    }
+  });
+
+  renderChips();
+  renderHead();
+  applyFilters();
+})();
+</script>
+</body>
+</html>

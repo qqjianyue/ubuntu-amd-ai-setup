@@ -1,0 +1,77 @@
+{
+ "tag": "nospec",
+ "when": "2026-12-21 09:09:28",
+ "url": "http://127.0.0.1:8081",
+ "model": "qwen4-35b-a3b",
+ "cfg": "/home/qqjianyue/strata-rdna3/run/qwen4-q4km-nospec.json",
+ "health": {
+  "status": "ok",
+  "max_context": 131072,
+  "model": "qwen4-35b-a3b",
+  "images": false,
+  "api_key": true,
+  "image_generation": false,
+  "loaded": true,
+  "service": "strata"
+ },
+ "lengths": [
+  4096,
+  16384,
+  32768
+ ],
+ "repeats": 3,
+ "n_predict": 256,
+ "cells": {
+  "4096": {
+   "prefill_tps_median": 6264.9,
+   "prefill_tps_min": 6128.1,
+   "prefill_tps_max": 6270.7,
+   "decode_tps_median": 139.3,
+   "decode_tps_min": 139.1,
+   "decode_tps_max": 139.3,
+   "decode_tps_true_steps_median": 131.71,
+   "draft_accept_rate_median": 0.4667,
+   "ttft_s_median": 0.665,
+   "vram_peak_gib_max": 23.11,
+   "vram_total_gib": 47.98,
+   "mem_available_min_gib": 25.86,
+   "n_requests": 3,
+   "passed_requests": 3
+  },
+  "16384": {
+   "prefill_tps_median": 6497.2,
+   "prefill_tps_min": 6491.5,
+   "prefill_tps_max": 6509.1,
+   "decode_tps_median": 138.4,
+   "decode_tps_min": 137.7,
+   "decode_tps_max": 140.3,
+   "decode_tps_true_steps_median": 130.85,
+   "draft_accept_rate_median": 0.5185,
+   "ttft_s_median": 2.543,
+   "vram_peak_gib_max": 23.15,
+   "vram_total_gib": 47.98,
+   "mem_available_min_gib": 25.85,
+   "n_requests": 3,
+   "passed_requests": 3
+  },
+  "32768": {
+   "prefill_tps_median": 6398.3,
+   "prefill_tps_min": 6369.9,
+   "prefill_tps_max": 6432.0,
+   "decode_tps_median": 137.1,
+   "decode_tps_min": 136.8,
+   "decode_tps_max": 138.1,
+   "decode_tps_true_steps_median": 129.33,
+   "draft_accept_rate_median": 0.5152,
+   "ttft_s_median": 5.154,
+   "vram_peak_gib_max": 23.15,
+   "vram_total_gib": 47.98,
+   "mem_available_min_gib": 25.85,
+   "n_requests": 3,
+   "passed_requests": 3
+  }
+ },
+ "failed": [],
+ "passed": true,
+ "rows": 9
+}

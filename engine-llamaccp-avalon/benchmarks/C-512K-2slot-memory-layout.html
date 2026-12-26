@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基准 C · 512K/2slot · 显存 / 内存布局图（Avalon / llama.cpp）</title>
+<style>
+  :root{
+    --bg:#fafafa; --card:#ffffff; --line:#e4e4e7; --line-soft:#f1f1f3;
+    --ink:#18181b; --ink-2:#3f3f46; --muted:#71717a; --faint:#a1a1aa;
+    --accent:#f59e0b; --accent-soft:rgba(245,158,11,.10);
+    --ok:#059669; --ok-soft:rgba(5,150,105,.08);
+    --crit:#e11d48; --crit-soft:rgba(225,29,72,.07);
+    --shadow:0 2px 8px rgba(0,0,0,.05);
+    --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    --c-weight:#3b82f6; --c-kv:#f59e0b; --c-kv-draft:#fbbf24;
+    --c-compute:#8b5cf6; --c-free:#d4d4d8; --c-file:#10b981;
+    --c-anon:#f97316; --c-shmem:#14b8a6; --c-sys:#e7e5e4; --c-pool:#e11d48;
+    --c-lock:#be123c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#151517; --card:#1c1c1f; --line:#2c2c31; --line-soft:#242428;
+      --ink:#f2f2f3; --ink-2:#d4d4d8; --muted:#9d9da6; --faint:#6f6f79;
+      --accent:#fbbf24; --accent-soft:rgba(251,191,36,.12);
+      --c-free:#3f3f46; --c-sys:#29292e; --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 24px 60px}
+  .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:23px;font-weight:650;letter-spacing:-.01em;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .sub code{font-family:var(--mono);font-size:12px;background:var(--line-soft);padding:1px 5px;border-radius:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+  .chip{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink-2)}
+  .chip b{color:var(--ink)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;margin:0 0 18px}
+  section h2{font-size:16px;font-weight:650;margin:0 0 4px}
+  section .note{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 16px;font-size:12.5px;color:var(--ink-2)}
+  .legend .li{display:flex;align-items:center;gap:7px}
+  .sw{width:15px;height:15px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+  .sw.hatched{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.14) 0 2px,transparent 2px 5px)}
+  .bar-wrap{margin:10px 0 6px}
+  .bar-title{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin:0 0 8px;gap:10px;flex-wrap:wrap}
+  .bar-title .total{font-family:var(--mono);color:var(--muted);font-size:12px}
+  .bar{display:flex;width:100%;height:54px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--c-sys)}
+  .seg{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;color:#fff;min-width:0;padding:0 6px;overflow:hidden}
+  .seg .v{font-family:var(--mono);font-weight:650;font-size:13px;white-space:nowrap}
+  .seg .l{font-size:11px;opacity:.92;white-space:nowrap}
+  .seg.hatched{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 6px)}
+  .seg.dim{color:#1f2937}
+  .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line-soft);padding:9px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+  td .tag{display:inline-block;font-size:11px;border-radius:5px;padding:1px 7px;margin-left:6px}
+  .tag.m{background:var(--ok-soft);color:var(--ok)}
+  .tag.c{background:var(--accent-soft);color:var(--accent)}
+  .tag.x{background:var(--line-soft);color:var(--muted)}
+  .note-box{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:11px 14px;font-size:12.5px;color:var(--ink-2);margin-top:14px}
+  .note-box.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+  .note-box b{color:var(--ink)}
+  ul.tight{margin:6px 0 0;padding-left:18px}
+  ul.tight li{margin:4px 0}
+  code{font-family:var(--mono);font-size:12px;background:var(--line-soft);padding:1px 5px;border-radius:4px}
+  .baseline-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .pill{font-family:var(--mono);font-size:11.5px;border-radius:7px;padding:2px 9px;border:1px solid var(--line)}
+  .pill.bad{color:var(--crit);border-color:var(--crit);background:var(--crit-soft)}
+  .footer{color:var(--muted);font-size:12px;margin-top:6px}
+  .footer code{font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">engine-llamaccp-avalon · 基准 C · 中止时占用</div>
+  <h1>基准 C · 512K / 2 slots 的显存 / 内存布局图示</h1>
+  <p class="sub">Qwen4-35B-A3B（IQ4K 三分片）· Avalon（llama.cpp AMD 分支）· ROCm 10.2 / gfx1100 · Radeon Pro W7900D 47.98 GiB · 主机 60 GiB RAM。数字取自 <code>C-512K-2slot.md</code> 与 <code>机制分析.md</code>；对照基准 B 见 <code>B-256K-memory-layout.html</code>，基准 H 见 <code>H-524288-2slot-memory-layout.html</code>。</p>
+
+  <div class="chips">
+    <div class="chip"><b>-c</b> 524288</div>
+    <div class="chip"><b>--parallel</b> 2（每槽 262144）</div>
+    <div class="chip"><b>kv_unified</b> false</div>
+    <div class="chip"><b>主 KV</b> q8_0 K / q4_0 V</div>
+    <div class="chip"><b>草稿 KV</b> f16 / f16</div>
+    <div class="chip"><b>-b / -ub</b> 32768 / 32768（实际降级 16384）</div>
+    <div class="chip"><b>fit</b> on</div>
+    <div class="chip"><b>mmproj / LoRA</b> 加载</div>
+  </div>
+
+  <!-- ============ VRAM ============ -->
+  <section>
+    <div class="baseline-head">
+      <h2>① 显存（VRAM，W7900D 47.98 GiB）</h2>
+      <span class="pill bad">⛔ 资源颠簸，测试中止</span>
+    </div>
+    <p class="note">中止时全卡已用 <b>47.84 GiB（99.7%）</b>，空闲 0.14 GiB；进程独占 VRAM 47.46 GiB。<b>触发 MoE 专家缓存池</b>，<code>[mem]</code> 出现 <code>pool 3088/24267 experts (47110 MiB)</code>。</p>
+
+    <div class="legend">
+      <div class="li"><span class="sw" style="background:var(--c-pool)"></span>MoE 专家缓存池（VRAM slab）</div>
+      <div class="li"><span class="sw" style="background:var(--c-weight)"></span>上卡权重 + 计算缓冲（推算余量）</div>
+      <div class="li"><span class="sw" style="background:var(--c-kv)"></span>KV（记账 0，尾部行借池）</div>
+      <div class="li"><span class="sw" style="background:var(--c-free)"></span>空闲</div>
+      <div class="li"><span class="sw hatched" style="background:var(--c-weight)"></span>斜线 = 推算/示意（非单独记账）</div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-title"><span>C · VRAM 全卡视角（47.98 GiB）</span><span class="total">已用 47.84 · 空闲 0.14 GiB</span></div>
+      <div class="bar">
+        <div class="seg" style="background:var(--c-pool);flex:46.01" title="pool 3088/24267 experts (47110 MiB)，吃满空闲显存，只留 300 MiB 余量">
+          <span class="v">46.0 GiB</span><span class="l">专家缓存池 pool（47110 MiB）</span>
+        </div>
+        <div class="seg hatched" style="background:var(--c-weight);flex:1.45" title="上卡 dense 权重 + 计算缓冲/运行时，推算余量">
+          <span class="v">≈1.45</span><span class="l">权重/计算（示意）</span>
+        </div>
+        <div class="seg dim" style="background:var(--c-free);flex:0.14">
+          <span class="v">0.14</span><span class="l">空闲</span>
+        </div>
+      </div>
+      <div class="axis"><span>0</span><span>12 GiB</span><span>24 GiB</span><span>36 GiB</span><span>47.98 GiB</span></div>
+    </div>
+
+    <div class="note-box crit">
+      <b>C 档显存关键事实：</b>
+      <ul class="tight">
+        <li>专家池预算 = <b>空闲显存 − 300 MiB</b>（<code>policy=free-minus-reserve</code>），把剩余空闲显存全部吃掉。</li>
+        <li>KV 被 <code>GGML_CUDA_MOE_CACHE_KV_LEND</code> 把尾部空闲行借给池子 → 服务端记账 <code>kv 0 MiB</code>；理论 2 槽 × 2843 MiB ≈ 5.56 GiB KV 没有独立占显存，显存增量 100% 来自池子。</li>
+        <li>池子先定尺寸，草稿上下文再从池子里借 buffer → compute buffer 被挤：<code>-ub 32768</code> 申请 17188 MiB 失败，降级 16384 才通过。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ RAM ============ -->
+  <section>
+    <h2>② 主机内存（RAM，60 GiB）</h2>
+    <p class="note">中止时 used 58 GiB / available 2.1 GiB，swap 3.5 GiB（增长中）；进程 <code>VmRSS 58.50 GiB</code>、<code>VmSwap 1.97 GiB</code>；<code>Locked 19.90 GiB</code>，线程 53 → 70。</p>
+
+    <div class="legend">
+      <div class="li"><span class="sw" style="background:var(--c-anon)"></span>匿名页（含 mlock 专家 19.90）</div>
+      <div class="li"><span class="sw" style="background:var(--c-shmem)"></span>Shmem（zero/deleted）</div>
+      <div class="li"><span class="sw" style="background:var(--c-file)"></span>mmap 文件页（被驱逐）</div>
+      <div class="li"><span class="sw" style="background:var(--c-sys)"></span>系统其他 / 可回收</div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-title"><span>C · 进程 RSS 视角（VmRSS 58.50 GiB，另有 VmSwap 1.97 GiB）</span><span class="total">smaps 分项，机制分析 §5</span></div>
+      <div class="bar">
+        <div class="seg" style="background:var(--c-anon);flex:39.76" title="匿名页 rss 39.76 GiB，其中 19.90 GiB 被 mlock，2.69 GiB 已换出">
+          <span class="v">39.76</span><span class="l">匿名页（含 mlock 专家 19.90）</span>
+        </div>
+        <div class="seg" style="background:var(--c-shmem);flex:15.91" title="FILE zero (deleted) 共享内存 15.91 GiB">
+          <span class="v">15.91</span><span class="l">Shmem（zero/deleted）</span>
+        </div>
+        <div class="seg" style="background:var(--c-file);flex:4.05" title="GGUF 只读映射 Private_Clean，从 22.49 被驱逐到 4.05">
+          <span class="v">4.05</span><span class="l">mmap 文件页（被驱逐）</span>
+        </div>
+      </div>
+      <div class="axis"><span>0</span><span>15 GiB</span><span>30 GiB</span><span>45 GiB</span><span>58.5 GiB</span></div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-title"><span>C · 系统 60 GiB 视角 + swap</span><span class="total">used 58 · available 2.1 GiB · swap 3.5 GiB（增长中）</span></div>
+      <div class="bar">
+        <div class="seg" style="background:var(--c-anon);flex:30.0" title="匿名脏页/换入堆积">
+          <span class="v">≈30</span><span class="l">匿名脏页</span>
+        </div>
+        <div class="seg" style="background:var(--c-file);flex:12.0" title="文件页/页缓存（被大量驱逐）">
+          <span class="v">≈12</span><span class="l">文件页</span>
+        </div>
+        <div class="seg dim" style="background:var(--c-sys);flex:2.1;color:#57534e">
+          <span class="v">2.1</span><span class="l">available</span>
+        </div>
+        <div class="seg" style="background:var(--c-lock);flex:15.9" title="其余为 shmem/内核占用">
+          <span class="v">≈16</span><span class="l">Shmem / 其他</span>
+        </div>
+      </div>
+      <div class="axis"><span>0</span><span>15 GiB</span><span>30 GiB</span><span>45 GiB</span><span>60 GiB</span></div>
+    </div>
+
+    <div class="note-box crit">
+      <b>C 档内存颠簸链条：</b><code>moe_cache_pin_experts</code> 把 19.56 GiB 专家权重在 host 原地 mlock（<code>Locked 19.90 GiB</code>，不可回收）→ 挤掉 GGUF 只读映射（<code>Private_Clean 22.49 → 4.05 GiB</code>，驱逐 82%）→ 脏页堆积 <code>Private_Dirty 54.46 GiB</code>、进程自身被换出 <code>VmSwap 1.97 GiB</code>、系统 swap 涨到 3.5 GiB → 每层访问都要从 SSD 换入，prefill 从 ~5000 t/s 崩到 ~350 t/s。RAM prompt cache 被服务端直接关成 0 MiB。
+    </div>
+  </section>
+
+  <!-- ============ 明细表 ============ -->
+  <section>
+    <h2>③ 分项明细与口径</h2>
+    <table>
+      <thead>
+        <tr><th>项目</th><th class="num">基准 C</th><th>口径 / 来源</th><th>性质</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>全卡显存已用</td><td class="num">47.84 / 47.98（99.7%）</td><td><code>mem_info_vram_used / total</code></td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>进程独占 VRAM</td><td class="num">47.46 GiB</td><td><code>drm-resident-vram</code></td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>显存空闲</td><td class="num">0.14 GiB</td><td>总量 − 已用</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>MoE 专家缓存池</td><td class="num">47110 MiB（3088/24267 experts）</td><td><code>[mem] pool …</code></td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>KV 记账（主+草稿）</td><td class="num">0 MiB（尾部行借池）</td><td><code>[mem] kv 0 MiB</code>；理论 2×2843 ≈ 5.56 GiB</td><td><span class="tag m">实测记账</span></td></tr>
+        <tr><td>权重 host 分类</td><td class="num">dense 17594 / experts 19560</td><td>被打包到 host 的权重字节；专家被挤回 host</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>系统内存 used / available</td><td class="num">58 / 2.1 GiB</td><td><code>free -h</code></td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>进程 VmRSS</td><td class="num">58.50 GiB（VmSwap 1.97）</td><td>status / smaps_rollup</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>匿名 / Shmem / 文件页</td><td class="num">39.76 / 15.91 / 4.05 GiB</td><td>smaps 映射聚合（机制分析 §5）</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>Private_Clean / Dirty</td><td class="num">4.05 / 54.46 GiB</td><td>GGUF 只读映射 / 换入脏页</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>Locked（mlock）</td><td class="num">19.90 GiB</td><td>专家权重原地钉住</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>swap（系统）</td><td class="num">3.5 GiB（增长中）</td><td>中止时状态</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>-ub 实际生效</td><td class="num">16384（32768 降级 1 次）</td><td>sched_reserve 减半回退链</td><td><span class="tag m">实测</span></td></tr>
+        <tr><td>RAM prompt cache</td><td class="num">0 MiB（被服务端关闭）</td><td>余量不足被关</td><td><span class="tag m">配置/实测</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="note-box crit">
+      <b>为什么 C 会触发专家池：</b>开关不是槽位数本身，而是<b>专家权重有没有被放回 host</b>。C 档 2 槽把 <code>--fit</code> 显存预算压到必须把 19.56 GiB 专家放回 host，owner 由此拿到 moe_cache session → 建池、共享草稿、mlock 专家页。基准 H 用 <code>fit off + ngl 999</code> 强制权重上卡、<code>experts 0</code>，拿不到 session 就不建池。
+    </div>
+    <p class="footer">机制详见同目录 <code>机制分析.md</code>（§3 启动期异常 + §6 放大机制）。</p>
+  </section>
+
+</div>
+</body>
+</html>

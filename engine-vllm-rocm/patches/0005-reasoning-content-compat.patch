@@ -1,0 +1,71 @@
+diff --git a/vllm/entrypoints/openai/chat_completion/protocol.py b/vllm/entrypoints/openai/chat_completion/protocol.py
+--- a/vllm/entrypoints/openai/chat_completion/protocol.py
++++ b/vllm/entrypoints/openai/chat_completion/protocol.py
+@@ -99,6 +99,27 @@
+     return list(tool_calls)
+ 
+ 
++def _mirror_reasoning_content(data: dict) -> None:
++    """Mirror the vLLM-native ``reasoning`` field into ``reasoning_content``.
++
++    vLLM 0.35 renamed the model's thinking output to ``reasoning`` and only
++    renames it back on the *request* path (``ChatCompletionRequest``
++    normalizes incoming ``reasoning_content`` to ``reasoning``). OpenAI
++    compatible clients — DeepSeek, MiniMax, and most agent harnesses —
++    read ``reasoning_content`` from the *response* instead, and a missing
++    key makes them render an empty thinking stream even though the server
++    did emit the tokens.
++
++    Emitting both keeps new clients (``reasoning``) and legacy/compat
++    clients (``reasoning_content``) working from one code path; the extra
++    key costs nothing when thinking is disabled because it is only added
++    for non-empty strings.
++    """
++    reasoning = data.get("reasoning")
++    if isinstance(reasoning, str) and reasoning:
++        data.setdefault("reasoning_content", reasoning)
++
++
+ class ChatMessage(OpenAIBaseModel):
+     role: str
+     content: str | None = None
+@@ -116,6 +137,7 @@
+     @model_serializer(mode="wrap")
+     def _serialize(self, handler):
+         data = handler(self)
++        _mirror_reasoning_content(data)
+         if len(data.get("tool_calls", [])) == 0:
+             data.pop("tool_calls", None)
+         return data
+diff --git a/vllm/entrypoints/generate/base/protocol.py b/vllm/entrypoints/generate/base/protocol.py
+--- a/vllm/entrypoints/generate/base/protocol.py
++++ b/vllm/entrypoints/generate/base/protocol.py
+@@ -369,6 +369,20 @@
+     content: str | None = None
+ 
+ 
++def _mirror_reasoning_content(data: dict) -> None:
++    """Mirror the vLLM-native ``reasoning`` delta into ``reasoning_content``.
++
++    Streaming counterpart of the same helper in
++    ``vllm.entrypoints.openai.chat_completion.protocol``: vLLM 0.35 only
++    emits ``reasoning``, while OpenAI-compatible clients read
++    ``reasoning_content`` from each SSE delta and otherwise show an empty
++    thinking stream.
++    """
++    reasoning = data.get("reasoning")
++    if isinstance(reasoning, str) and reasoning:
++        data.setdefault("reasoning_content", reasoning)
++
++
+ class DeltaMessage(OpenAIBaseModel):
+     role: str | None = None
+     content: str | None = None
+@@ -378,6 +392,7 @@
+     @model_serializer(mode="wrap")
+     def _serialize(self, handler):
+         data = handler(self)
++        _mirror_reasoning_content(data)
+         if len(data.get("tool_calls", [])) == 0:
+             data.pop("tool_calls", None)
+         return data

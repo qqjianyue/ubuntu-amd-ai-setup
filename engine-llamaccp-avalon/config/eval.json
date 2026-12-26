@@ -1,0 +1,81 @@
+{
+  "schema": "llm-eval-config/v1",
+  "engine": "engine-llamaccp-avalon",
+  "adapter": "llamacpp",
+  "engine_conf": "engine-llamaccp-avalon/config/llm.conf",
+  "engine_meta": {
+    "quant": "IQ4K",
+    "kv_dtype": "q8_0/q4_0",
+    "speculative": "draft-mtp-4"
+  },
+  "description": "Avalon（llama.cpp AMD 分支）评测能力配置。本文件只声明基线无关的能力与测量参数；随部署基线变化的字段（engine_meta.profile、limits.max_context/max_streams、suites.concurrency.levels、必要时 suites.single.cases）在 config/baselines/<name>.json，由 load_engine_config 深合并，config/baselines/active 指向当前活动基线（H=ctx_size 524288/2 slot，B=262144/1 slot，I=393216/2 slot + kv_unified），run --baseline 可显式覆盖。部署/重启 Avalon 时 scripts/sync-eval-config.py 按 llm.conf 的 (ctx_size, parallel_slots) 指纹选中唯一一份 overlay，写入 limits.max_streams 并刷新 active；并发测试运行前再 GET /props 校验 total_slots 必须与 limits.max_streams 一致，否则拒绝运行。single 走原生 /completion 流式（SSE data 块，最终块 stop:true 带 timings，原生流结束不发 [DONE]）；输入为随机 token id 数组 + cache_prompt=false，指标取响应 timings，ttft/client_wall 为客户端。concurrency 复用同一 /completion 流式协议（每流独立随机 token + cache_prompt=false，记录每流 timings 与 id_slot），只测 suites.concurrency.levels 定义的档位。ref440257 能力/精度套件走 /apply-template（chat_template_kwargs.enable_thinking=false）→ /tokenize（content 模式）精确编码为 token id，再以 cache_prompt=false 复用 /completion 流式与 timings 指标；Avalon 的 /tokenize 不支持 messages 参数（静默返回空 tokens），必须先渲染模板。",
+  "remote": {
+    "deploy_root": "ubuntu-amd-ai-setup/engine-llamaccp-avalon"
+  },
+  "endpoint": {
+    "base_url": "http://127.0.0.1:8080",
+    "client_base_url": "http://192.168.31.160:8080",
+    "api_key_file": "ubuntu-amd-ai-setup/engine-llamaccp-avalon/etc/api-key",
+    "model": "qwen4-35b-a3b"
+  },
+  "warmup": true,
+  "suites": {
+    "smoke": {
+      "enabled": true,
+      "checks": ["health", "auth", "models", "chat", "chat_stream", "props", "completion", "deployment_probe"],
+      "probe": { "process_pattern": "Avalon/build/bin/llama-server" }
+    },
+    "single": {
+      "enabled": true,
+      "prompt_mode": "token_ids",
+      "retrieval": "none",
+      "npredict": 256,
+      "repeats": 3,
+      "cases": [
+        { "name": "2K", "tokens": 2048, "repeats": 3 },
+        { "name": "4K", "tokens": 4096, "repeats": 3 },
+        { "name": "16K", "tokens": 16384, "repeats": 3 },
+        { "name": "32K", "tokens": 32768, "repeats": 3 },
+        { "name": "128K", "tokens": 131072, "repeats": 1 }
+      ]
+    },
+    "ref440257": {
+      "enabled": true,
+      "npredict": 256,
+      "repeats": 2
+    },
+    "concurrency": {
+      "enabled": true,
+      "prompt_mode": "token_ids",
+      "prompt_tokens": [16384],
+      "npredict": 512,
+      "repeats": 3
+    },
+    "spec_stats": {
+      "enabled": false,
+      "reason": "草稿统计（draft_n/draft_n_accepted -> draft_accept_rate、mean_accept_len、decode_step_tok_s）已随 single 套件的响应 timings 产出，无需独立 /metrics 统计协议"
+    },
+    "conformance": {
+      "enabled": true,
+      "checks": ["large_payload_multiturn", "multimodal_image"],
+      "not_applicable": {
+        "tool_schema_large": "Avalon 部署未启用 OpenAI 自动工具调用/工具解析器，tools + tool_choice=auto 契约不适用",
+        "tool_call_parse": "同上：未启用 --tool-call-parser，不提供 OpenAI tool_calls 解析契约",
+        "reasoning_effort_compat": "无 vLLM reasoning_effort 词汇兼容层（补丁 0004 仅用于 vLLM），OpenAI 客户端词汇兼容契约不适用",
+        "reasoning_content_split": "未启用 reasoning parser 的 content/reasoning_content 字段拆分契约；思考开关沿用 chat template",
+        "reasoning_stream_order": "同上：无 reasoning parser 的 SSE 思考/正文边界顺序契约",
+        "multimodal_video": "当前未提供可复现的真实 MP4 data URL 样片；按 SPEC §6.6 配置 params.video_data_url 后可启用",
+        "multimodal_unsupported": "多模态附件声明边界按 MiniMax Code 对 vLLM 的实测口径（engine-vllm-rocm/README.md §3.1），Avalon 未纳入该客户端声明"
+      },
+      "params": {
+        "large_payload_rounds": 6,
+        "large_payload_chars_per_round": 30000,
+        "large_payload_max_tokens": [8192]
+      }
+    },
+    "quality": {
+      "enabled": true,
+      "repeats": 1
+    }
+  }
+}

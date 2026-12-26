@@ -1,0 +1,95 @@
+--- a/vllm/models/qwen4_exp/amd/ple_layer.py
++++ b/vllm/models/qwen4_exp/amd/ple_layer.py
+@@ -256,9 +256,11 @@
+             getattr(config, "ple_embedding_dtype", None),
+         )
+         if isinstance(embedding_quant_method, Qwen4ExpPLENvFp4EmbeddingMethod):
+-            raise NotImplementedError(
+-                "NVFP4 Qwen4Exp PLE tables are not supported on ROCm yet; use a "
+-                "checkpoint with a BF16 or FP8 PLE table."
++            # ROCm/RDNA3 patch: decode packed NVFP4 rows with the shared
++            # Triton bit-operation lookup instead of rejecting the checkpoint.
++            logger.info(
++                "Using Triton NVFP4 PLE lookup on ROCm for %s",
++                embedding_prefix,
+             )
+         engram_config = get_current_vllm_config().engram_config
+         embedding_cls = (
+@@ -327,9 +329,11 @@
+         )
+         embedding = self.ngram_embedding
+         if embedding.supports_prefetch:
++            # The lookup decodes NVFP4 rows to the activation dtype (BF16);
++            # embedding.weight.dtype is packed uint8 and must not size the buffer.
+             output = ngram_ids.new_empty(
+                 (ngram_ids.shape[0], self.embedding_dim),
+-                dtype=embedding.weight.dtype,
++                dtype=embedding.embedding_method.lookup_dtype(embedding),
+             )
+             torch.ops.vllm.qwen4_exp_amd_ple_ngram_embedding_pinned(
+                 ngram_ids,
+@@ -360,6 +364,9 @@
+         loaded: set[str] = set()
+         regular_weights: list[tuple[str, torch.Tensor]] = []
+         shard_prefix = "ngram_embedding.shard_"
++        # NVFP4 PLE checkpoints split both the packed weight and its block
++        # scales into per-shard tensors; FP8/BF16 checkpoints only ship weight.
++        shard_parameters = ("weight", "weight_scale")
+ 
+         for name, loaded_weight in weights:
+             leaf_name = name.rsplit(".", 1)[-1]
+@@ -375,8 +382,18 @@
+                 buffer.copy_(loaded_weight.to(device=buffer.device, dtype=buffer.dtype))
+                 loaded.add(name)
+                 continue
+-            if name.startswith(shard_prefix) and name.endswith(".weight"):
+-                shard_text = name[len(shard_prefix) : -len(".weight")]
++            matched_param = next(
++                (
++                    param_name
++                    for param_name in shard_parameters
++                    if name.startswith(shard_prefix)
++                    and name.endswith(f".{param_name}")
++                ),
++                None,
++            )
++            if matched_param is not None:
++                suffix = f".{matched_param}"
++                shard_text = name[len(shard_prefix) : -len(suffix)]
+                 if not shard_text.isdigit():
+                     regular_weights.append((name, loaded_weight))
+                     continue
+@@ -387,6 +404,7 @@
+                         f"split_ngram_parts={self.split_ngram_parts}"
+                     )
+                 embedding = self.ngram_embedding
++                param = getattr(embedding, matched_param)
+                 shard_size = (
+                     embedding.org_vocab_size + self.split_ngram_parts - 1
+                 ) // self.split_ngram_parts
+@@ -395,19 +413,19 @@
+                     0,
+                     min(shard_size, embedding.org_vocab_size - checkpoint_start),
+                 )
+-                expected_shape = (expected_rows, embedding.embedding_dim)
++                expected_shape = (expected_rows, *param.shape[1:])
+                 if tuple(loaded_weight.shape) != expected_shape:
+                     raise ValueError(
+-                        f"Shape mismatch for PLE embedding shard {shard_index}: "
+-                        f"expected {expected_shape}, got "
++                        f"Shape mismatch for PLE embedding {matched_param} "
++                        f"shard {shard_index}: expected {expected_shape}, got "
+                         f"{tuple(loaded_weight.shape)}"
+                     )
+-                embedding.weight.weight_loader(
+-                    embedding.weight,
++                param.weight_loader(
++                    param,
+                     loaded_weight,
+                     checkpoint_start=checkpoint_start,
+                 )
+-                loaded.add("ngram_embedding.weight")
++                loaded.add(f"ngram_embedding.{matched_param}")
+                 continue
+             regular_weights.append((name, loaded_weight))
+ 

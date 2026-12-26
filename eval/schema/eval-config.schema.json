@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llm-eval-config.v1.schema.json",
+  "title": "Engine eval capability config (llm-eval-config/v1)",
+  "description": "每引擎的评测能力配置：engine-*/config/eval.json。enabled=true 表示该套件对该引擎适用（不代表已实现/已跑过）；enabled=false 表示不适用，必须带 reason。",
+  "type": "object",
+  "required": ["schema", "engine", "adapter", "remote", "endpoint", "limits", "suites"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "llm-eval-config/v1" },
+    "engine": { "type": "string", "pattern": "^engine-[a-z0-9-]+$" },
+    "adapter": { "enum": ["llamacpp", "strata", "vllm"] },
+    "engine_conf": {
+      "type": "string",
+      "description": "引擎主配置（相对仓库根），用于结果元数据与漂移对照"
+    },
+    "description": { "type": "string" },
+    "engine_meta": {
+      "type": "object",
+      "description": "结果元数据里的静态引擎属性（SPEC §5.6）；动态属性（如 Strata active profile）由适配器补充",
+      "additionalProperties": false,
+      "properties": {
+        "quant": { "type": "string", "minLength": 1 },
+        "kv_dtype": { "type": "string", "minLength": 1 },
+        "speculative": { "type": "string", "minLength": 1 },
+        "profile": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remote": {
+      "type": "object",
+      "required": ["deploy_root"],
+      "additionalProperties": false,
+      "properties": {
+        "deploy_root": { "type": "string", "description": "远端部署根（相对远端 $HOME）" },
+        "src_dir": { "type": "string", "description": "仅 strata sync-encoder：fork 源码目录（相对远端 $HOME）" },
+        "run_dir": { "type": "string", "description": "仅 strata sync-encoder：运行配置目录（相对远端 $HOME）" },
+        "local_encoder_dir": { "type": "string", "description": "仅 strata 本地评测：本机 tokenizer 镜像目录（相对仓库根，由 cli.py sync-encoder 生成）" }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": ["base_url", "api_key_file", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "base_url": { "type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost):[0-9]+$" },
+        "client_base_url": { "type": "string", "pattern": "^http://[A-Za-z0-9._-]+:[0-9]+$", "description": "本地评测时使用的 LAN 地址（如 http://192.168.31.160:8082）；省略时由 config/ubuntu.conf 的 server + base_url 端口派生" },
+        "api_key_file": { "type": "string", "description": "远端 API key 文件（相对 $HOME；本地模式经 SSH 读入内存，不落盘）" },
+        "api_key_env": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$", "description": "本地 API key 环境变量名（优先级高于 SSH 读取远端文件）" },
+        "local_api_key_file": { "type": "string", "description": "本地 API key 文件路径（可选；优先级低于 api_key_env）" },
+        "model": { "type": "string", "description": "结果元数据里的逻辑模型名" },
+        "metrics_path": { "type": "string", "default": "/metrics" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["max_context", "max_streams"],
+      "additionalProperties": false,
+      "properties": {
+        "max_context": { "type": "integer", "minimum": 1 },
+        "max_streams": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "warmup": { "type": "boolean", "default": true },
+    "suites": {
+      "type": "object",
+      "required": ["smoke", "single", "ref440257", "concurrency", "spec_stats", "conformance", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "smoke": { "$ref": "#/$defs/smokeSuite" },
+        "single": { "$ref": "#/$defs/singleSuite" },
+        "ref440257": { "$ref": "#/$defs/ref440257Suite" },
+        "concurrency": { "$ref": "#/$defs/concurrencySuite" },
+        "spec_stats": { "$ref": "#/$defs/specStatsSuite" },
+        "conformance": { "$ref": "#/$defs/conformanceSuite" },
+        "quality": { "$ref": "#/$defs/qualitySuite" }
+      }
+    }
+  },
+  "$defs": {
+    "disabledReason": {
+      "if": {
+        "properties": { "enabled": { "const": false } },
+        "required": ["enabled"]
+      },
+      "then": {
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "smokeSuite": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "checks": { "type": "array", "items": { "type": "string" } },
+        "probe": {
+          "type": "object",
+          "description": "deployment_probe 检查的配置：进程匹配 pattern（/proc/<pid>/cmdline 字节级子串，同 pgrep -f）。checks 含 deployment_probe 时必填。",
+          "required": ["process_pattern"],
+          "additionalProperties": false,
+          "properties": {
+            "process_pattern": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    },
+    "singleSuite": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "prompt_mode": { "enum": ["token_ids", "text_exact"] },
+        "retrieval": { "enum": ["none", "codes"] },
+        "npredict": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 1 },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "tokens"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "tokens": { "type": "integer", "minimum": 1 },
+              "repeats": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/disabledReason" },
+        {
+          "if": {
+            "properties": { "prompt_mode": { "const": "token_ids" } },
+            "required": ["prompt_mode"]
+          },
+          "then": { "properties": { "retrieval": { "const": "none" } } }
+        }
+      ]
+    },
+    "ref440257Suite": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "npredict": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    },
+    "concurrencySuite": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "prompt_mode": { "enum": ["token_ids"] },
+        "levels": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
+        "prompt_tokens": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } },
+        "npredict": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 1 },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "prompt_tokens", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "prompt_tokens": { "type": "integer", "minimum": 0 },
+              "npredict": { "type": "integer", "minimum": 1 },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    },
+    "specStatsSuite": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["timings", "metrics"] },
+        "prompts": { "type": "integer", "minimum": 1 },
+        "npredict": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    },
+    "conformanceSuite": {
+      "type": "object",
+      "description": "接口契约（conformance）：引擎专属 pass/fail 检查；不做性能统计、不做跨引擎排名。checks 列出适用检查，not_applicable 列出不适用检查及原因。",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "not_applicable": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool_count": { "type": "integer", "minimum": 1 },
+            "tool_desc_chars": { "type": "integer", "minimum": 0 },
+            "system_prompt_lines": { "type": "integer", "minimum": 0 },
+            "reasoning_effort_accepted": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "reasoning_effort_rejected": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "reasoning_max_tokens": { "type": "integer", "minimum": 1 },
+            "large_payload_rounds": { "type": "integer", "minimum": 1 },
+            "large_payload_chars_per_round": { "type": "integer", "minimum": 0 },
+            "large_payload_max_tokens": {
+              "type": "array", "minItems": 1,
+              "items": { "type": "integer", "minimum": 1 }
+            },
+            "large_payload_include_tools": { "type": "boolean" },
+            "video_data_url": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    },
+    "qualitySuite": {
+      "type": "object",
+      "description": "自建确定性质量任务（quality，SPEC §6.7）：能力/精度套件。tasks 限定要跑的任务子集（缺省四类全跑），repeats 为每题试次轮数（缺省 1）。",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["instruction", "extract", "math", "longctx"] }
+        },
+        "repeats": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [{ "$ref": "#/$defs/disabledReason" }]
+    }
+  }
+}

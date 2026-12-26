@@ -1,0 +1,66 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-llamaccp-avalon/20261225-1853-h-smoke",
+    "suite": "smoke",
+    "tag": "h-smoke",
+    "started_at": "2026-12-25T18:53:13+08:00",
+    "duration_s": 4.673,
+    "engine": {
+      "id": "engine-llamaccp-avalon",
+      "adapter": "llamacpp",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-llamaccp-avalon/config/eval.json",
+      "max_context": 262144,
+      "engine_conf": "engine-llamaccp-avalon/config/llm.conf",
+      "quant": "IQ4K",
+      "kv_dtype": "q8_0/q4_0",
+      "speculative": "draft-mtp-4",
+      "profile": "q8_0-q4_0-256k-2slot-mtp"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_smoke",
+      "verified": false
+    },
+    "temperature": 0,
+    "seed": 42,
+    "warmup": false,
+    "metric_source": {
+      "ttft_s": "client",
+      "client_wall_s": "client"
+    }
+  },
+  "cases": [
+    {
+      "case": "smoke",
+      "params": {
+        "checks": [
+          "health",
+          "auth",
+          "models",
+          "chat",
+          "chat_stream",
+          "props",
+          "completion",
+          "deployment_probe"
+        ]
+      },
+      "stats": {},
+      "checks": {
+        "passed": 8,
+        "total": 8
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  }
+}

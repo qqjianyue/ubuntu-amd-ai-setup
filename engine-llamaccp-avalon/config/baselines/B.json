@@ -1,0 +1,24 @@
+{
+  "schema": "llm-eval-baseline/v1",
+  "baseline": "B",
+  "note": "基准 B：ctx_size 262144 / 1 slot（单槽 262144），ngl=auto、cache_ram=8192、ctx_checkpoints=0。2026-12-25 起单流/并发对照在这一档跑；单槽部署下 concurrency 只能测 N1。",
+  "engine_meta": {
+    "profile": "q8_0-q4_0-256k-1slot-mtp"
+  },
+  "limits": {
+    "max_context": 262144,
+    "max_streams": 1
+  },
+  "suites": {
+    "concurrency": {
+      "levels": [1]
+    }
+  },
+  "llm_conf": {
+    "file": "engine-llamaccp-avalon/config/llm.conf.baseline-B-20261225-gate.conf",
+    "ctx_size": 262144,
+    "parallel_slots": 1,
+    "kv_unified": 0,
+    "cache_ram": 8192
+  }
+}

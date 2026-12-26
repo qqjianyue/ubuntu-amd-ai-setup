@@ -1,0 +1,45 @@
+{
+  "test": "vllm-256k-nocache-prefill",
+  "timestamp": "2026-12-23 20:53 GMT+8 (remote took ~115s)",
+  "service": {
+    "config": "BF16 KV + max_model_len=307200 + MTP-2",
+    "endpoint": "http://127.0.0.1:8082/v1/completions",
+    "pid": 16595
+  },
+  "protocol": {
+    "prompt": "262144 random token ids (range 1000..179999), passed as prompt:[int] list (bypasses tokenizer/chat template)",
+    "cache_control": "unique cache_salt per request; prefix caching stays enabled",
+    "max_tokens": 1,
+    "temperature": 0,
+    "seed": 12345,
+    "body_bytes": 1938986
+  },
+  "usage": {
+    "prompt_tokens": 262144,
+    "completion_tokens": 1,
+    "total_tokens": 262145,
+    "cached_tokens": 0
+  },
+  "wall_s": 115.082,
+  "metrics_delta": {
+    "vllm:time_to_first_token_seconds_sum": 115.04694557189941,
+    "vllm:time_to_first_token_seconds_count": 1,
+    "vllm:request_prefill_time_seconds_sum": 115.0282643520004,
+    "vllm:request_prefill_time_seconds_count": 1,
+    "vllm:prompt_tokens_total": 262144,
+    "vllm:prompt_tokens_cached_total": 0,
+    "vllm:request_prefill_kv_computed_tokens_sum": 262144,
+    "vllm:request_prefill_kv_computed_tokens_count": 1
+  },
+  "results": {
+    "server_prefill_time_s": 115.028,
+    "server_prefill_tok_s": 2279.0,
+    "server_ttft_s": 115.047,
+    "server_ttft_tok_s": 2278.6,
+    "wall_end_to_end_tok_s": 2277.9
+  },
+  "comparison": {
+    "36k_bf16_prefill_tok_s": 2426,
+    "delta_36k_to_256k": "-6.1%"
+  }
+}

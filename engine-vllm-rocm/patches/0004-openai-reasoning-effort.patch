@@ -1,0 +1,195 @@
+diff --git a/vllm/renderers/params.py b/vllm/renderers/params.py
+--- a/vllm/renderers/params.py
++++ b/vllm/renderers/params.py
+@@ -26,6 +26,59 @@
+ _S = TypeVar("_S", list[int], "torch.Tensor")
+ 
+ ReasoningEffort = Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"]
++
++# OpenAI reasoning-effort vocabulary -> template-native vocabulary.
++#
++# The OpenAI API defines none/minimal/low/medium/high/xhigh/max, while
++# templates that are not OpenAI-derived use their own words (the Qwen4
++# tokenizer accepts off/low/high/xhigh). A client that sends an OpenAI-only
++# word (e.g. "medium" or "none") would otherwise be rejected with
++# 400 Bad Request.
++#
++# "none" means "do not think"; it maps to "off", the native spelling of
++# "thinking disabled". Callers that derive enable_thinking from the effort
++# word must treat both words as "disabled" (see is_thinking_disabled).
++_OPENAI_REASONING_EFFORT_ALIASES: dict[str, str] = {
++    "none": "off",
++    "minimal": "low",
++    "medium": "high",
++    "max": "xhigh",
++}
++
++# Effort words that mean "thinking disabled" in either vocabulary.
++_DISABLED_REASONING_EFFORTS = frozenset({"none", "off"})
++
++
++def is_thinking_disabled(effort: str | None) -> bool:
++    """Whether the given effort word requests thinking to be disabled."""
++    return effort in _DISABLED_REASONING_EFFORTS
++
++
++def normalize_reasoning_effort(
++    effort: str | None,
++    effort_map: dict[str, str] | None = None,
++) -> str | None:
++    """Rewrite a requested effort to the one the chat template supports.
++
++    OpenAI-compatible clients speak the OpenAI vocabulary
++    (none/minimal/low/medium/high/xhigh/max) while many chat templates only
++    accept their own words (the Qwen4 tokenizer accepts off/low/high/xhigh).
++    Clients sending an OpenAI-only word would otherwise be rejected with
++    400 Bad Request, so the OpenAI-only words are mapped onto the native
++    ones first.
++
++    A user-supplied ``--reasoning-effort-map`` always takes precedence: it is
++    consulted with the original request value, and its result is passed
++    through unchanged.
++    """
++    if effort is None:
++        return None
++
++    if effort_map:
++        if effort in effort_map:
++            return effort_map[effort]
++
++    return _OPENAI_REASONING_EFFORT_ALIASES.get(effort, effort)
+ 
+ # Prompt keys whose entry i describes token i of the prompt, so they must be
+ # reduced with the same slice as the prompt tokens themselves. Anything added
+@@ -62,7 +115,6 @@
+         return effort
+ 
+     return effort_map.get(effort, effort)
+-
+ 
+ def recursively_merge_kwargs(
+     defaults: dict[str, Any] | None,
+diff --git a/vllm/renderers/__init__.py b/vllm/renderers/__init__.py
+--- a/vllm/renderers/__init__.py
++++ b/vllm/renderers/__init__.py
+@@ -7,8 +7,10 @@
+     ReasoningEffort,
+     TokenizeParams,
+     apply_max_tokenize_tokens,
++    is_thinking_disabled,
+     map_reasoning_effort,
+     merge_kwargs,
++    normalize_reasoning_effort,
+     resolve_max_tokenize_tokens,
+ )
+ from .registry import RendererRegistry, renderer_from_config
+@@ -23,5 +25,7 @@
+     "merge_kwargs",
+     "ReasoningEffort",
+     "map_reasoning_effort",
++    "normalize_reasoning_effort",
++    "is_thinking_disabled",
+     "apply_max_tokenize_tokens",
+ ]
+diff --git a/vllm/entrypoints/openai/chat_completion/protocol.py b/vllm/entrypoints/openai/chat_completion/protocol.py
+--- a/vllm/entrypoints/openai/chat_completion/protocol.py
++++ b/vllm/entrypoints/openai/chat_completion/protocol.py
+@@ -51,8 +51,9 @@
+     ChatParams,
+     ReasoningEffort,
+     TokenizeParams,
+-    map_reasoning_effort,
++    is_thinking_disabled,
+     merge_kwargs,
++    normalize_reasoning_effort,
+ )
+ from vllm.renderers.chat_utils import (
+     ChatCompletionMessageParam,
+@@ -676,7 +677,7 @@
+         default_template_content_format: ChatTemplateContentFormatOption,
+         reasoning_effort_map: dict[str, str] | None = None,
+     ) -> ChatParams:
+-        reasoning_effort = map_reasoning_effort(
++        reasoning_effort = normalize_reasoning_effort(
+             self.reasoning_effort, reasoning_effort_map
+         )
+ 
+@@ -693,7 +694,9 @@
+         # variable, resolve_chat_template_kwargs filters it out harmlessly.
+         user_kwargs = self.chat_template_kwargs or {}
+         if reasoning_effort is not None and "enable_thinking" not in user_kwargs:
+-            extra_kwargs["enable_thinking"] = reasoning_effort != "none"
++            extra_kwargs["enable_thinking"] = not is_thinking_disabled(
++                reasoning_effort
++            )
+ 
+         return ChatParams(
+             chat_template=self.chat_template or default_template,
+diff --git a/vllm/entrypoints/openai/responses/protocol.py b/vllm/entrypoints/openai/responses/protocol.py
+--- a/vllm/entrypoints/openai/responses/protocol.py
++++ b/vllm/entrypoints/openai/responses/protocol.py
+@@ -83,8 +83,9 @@
+ from vllm.renderers import (
+     ChatParams,
+     TokenizeParams,
+-    map_reasoning_effort,
++    is_thinking_disabled,
+     merge_kwargs,
++    normalize_reasoning_effort,
+ )
+ from vllm.renderers.chat_utils import (
+     ChatCompletionMessageParam,
+@@ -765,7 +766,7 @@
+         continue_final = should_continue_final_message(self.input)
+ 
+         reasoning = self.reasoning
+-        reasoning_effort = map_reasoning_effort(
++        reasoning_effort = normalize_reasoning_effort(
+             None if reasoning is None else reasoning.effort, reasoning_effort_map
+         )
+ 
+@@ -781,7 +782,9 @@
+         # variable, resolve_chat_template_kwargs filters it out harmlessly.
+         user_kwargs = self.chat_template_kwargs or {}
+         if reasoning_effort is not None and "enable_thinking" not in user_kwargs:
+-            extra_kwargs["enable_thinking"] = reasoning_effort != "none"
++            extra_kwargs["enable_thinking"] = not is_thinking_disabled(
++                reasoning_effort
++            )
+ 
+         return ChatParams(
+             chat_template=default_template,
+diff --git a/vllm/entrypoints/serve/tokenize/protocol.py b/vllm/entrypoints/serve/tokenize/protocol.py
+--- a/vllm/entrypoints/serve/tokenize/protocol.py
++++ b/vllm/entrypoints/serve/tokenize/protocol.py
+@@ -18,8 +18,9 @@
+     ChatParams,
+     ReasoningEffort,
+     TokenizeParams,
+-    map_reasoning_effort,
++    is_thinking_disabled,
+     merge_kwargs,
++    normalize_reasoning_effort,
+ )
+ from vllm.renderers.chat_utils import (
+     ChatCompletionMessageParam,
+@@ -161,7 +162,7 @@
+         default_template_content_format: ChatTemplateContentFormatOption,
+         reasoning_effort_map: dict[str, str] | None = None,
+     ) -> ChatParams:
+-        reasoning_effort = map_reasoning_effort(
++        reasoning_effort = normalize_reasoning_effort(
+             self.reasoning_effort, reasoning_effort_map
+         )
+ 
+@@ -176,7 +177,9 @@
+         # prompt the chat route would generate from.
+         user_kwargs = self.chat_template_kwargs or {}
+         if reasoning_effort is not None and "enable_thinking" not in user_kwargs:
+-            extra_kwargs["enable_thinking"] = reasoning_effort != "none"
++            extra_kwargs["enable_thinking"] = not is_thinking_disabled(
++                reasoning_effort
++            )
+ 
+         return ChatParams(
+             chat_template=self.chat_template or default_template,

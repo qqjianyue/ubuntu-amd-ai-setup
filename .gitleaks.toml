@@ -1,0 +1,114 @@
+# .gitleaks.toml — ubuntu-amd-ai-setup 全树密钥扫描配置（gitleaks 8.x）
+#
+# 扫描对象是整棵树（三个引擎工程 + config/ + eval/ + scripts/），
+# 因为本项目的泄漏路径不是"某个仓库的一个 commit"，而是三条：
+#   1. 私密配置被复制出 config/secret/（拷进探针脚本、文档、report、临时 .tmp 文件）；
+#   2. 远端生成的 api_key（openssl rand -hex 32）被写回本地某个非 secret 文件；
+#   3. 同步到远端 ~/ubuntu-amd-ai-setup 时把本机私密文件一起带走。
+#
+# 用法见 scripts/secret-scan.md。默认规则集（AWS / GitHub / SSH 私钥 / 通用高熵串等）全部保留，
+# 本文件只做两件事：补两条针对本项目自有凭据形状的规则，以及把四处"确定不是密钥"的噪声挡掉。
+
+title = "ubuntu-amd-ai-setup"
+
+[extend]
+useDefault = true
+
+# ---------------------------------------------------------------------------
+# 本项目自有凭据：config/secret/ubuntu-private.conf 里的 password / api_key。
+#
+# 默认规则抓不到它们：user/password 往往很短（8~20 字符）而 api_key 是 64 位纯 hex，
+# 都低于通用规则的"高熵长串"门槛。而这三行的真值恰恰是整棵树里最不该外泄的东西。
+# 因此按"键名 = 值"的形状单独抓：值出现在 config/secret/ 以外的任何文件里就是泄漏。
+# ---------------------------------------------------------------------------
+[[rules]]
+id = "ubuntu-private-value"
+description = "ubuntu-private.conf 的 password/api_key 值出现在私密目录之外"
+# 形状刻意写死成"键=裸值"：= 两侧不留空格，值不含引号/美元符/括号/点号。本项目的读取代码
+# 全是 user="$(conf_get ...)" / api_key=key / user=request.user 这类"引用"写法，真值只会以
+# config/secret/ubuntu-private.conf 里那种裸值形式出现，所以按这个形状抓，读配置的行不误报。
+# user 键刻意不抓：它是账号名不是密钥，且在 README/记忆文件里本身就要出现。
+regex = '''(?i)\b(?:password|api_key)=([A-Za-z0-9!@#%^&*+\-]{8,})'''
+secretGroup = 1
+keywords = ["password=", "api_key="]
+
+[[rules]]
+id = "ssh-password-inline"
+description = "脚本里内联的登录密码（本项目约定：密码只在运行时从 config/secret 读取）"
+regex = '''(?i)(?:sshpass[ \t]+-p|sudo[ \t]+-S?[ \t]*<<<)[ \t]*['"]?([^\s'"]{6,})'''
+secretGroup = 1
+keywords = ["sshpass", "sudo -S"]
+
+[[allowlists]]
+description = "占位值：config/secret/ubuntu-private-sample.conf（dummy-user / dummy-password / dummy-api-key）及文档里的同类写法。"
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:dummy|example|sample|placeholder|change-?me|your[-_]?)[-\w]*$''',
+]
+
+[[allowlists]]
+description = "私密目录：这里本来就该有真值，靠 .gitignore + 脚本自检（见 scripts/secret-scan.md）保证它不外泄，而不是靠扫描器报警。"
+paths = [
+  '''^config/secret/ubuntu-private\.conf$''',
+]
+
+[[allowlists]]
+description = "脱敏工具自身的单测输入：eval/tests/test_probe.py 里的假 key 正是用来验证 redact_args() 会把它打码，删掉这些值等于删掉测试。"
+paths = [
+  '''^eval/tests/test_probe\.py$''',
+]
+
+[[allowlists]]
+description = "本扫描器自己的产物：reports/secrets/*.json 里是上一轮的命中摘要（值已 REDACTED），扫它只会自我引用。"
+paths = [
+  '''^reports/secrets/''',
+]
+
+# ---------------------------------------------------------------------------
+# 与 .gitignore 的分工（两者不能互相替代：gitleaks 不读 .gitignore）
+#
+#   .gitignore 决定"进不进版本库"；gitleaks 决定"值有没有出现在不该出现的地方"。
+#   同一份 .gitignore 条目，对本项目的风险含义正好分成三类：
+#
+#   1) 生成物/二进制 —— 这里忽略。__pycache__/*.pyc、*.whl、*.tar.gz、*.gguf、
+#      *.nsys-rep、*.sqlite、*.npz、logs/、build*/、pack/、.venv/、models/、packs/、
+#      third_party/{llama.cpp,rocwmma} 全是工具产物或第三方源码。它们不可能含本项目凭据，
+#      但会被当成文本读：实测这份工作副本里约 28 MB 是这些二进制（whl 0.1~3.8 MB，都在
+#      10 MB 门槛以下，所以全被扫了），扫它们只是白白放大误报面。
+#
+#   2) 可能含真值的私密/运行配置 —— 继续扫，绝不因为它在 .gitignore 里就放过：
+#        * config/secret/ubuntu-private.conf  → 见上面的路径白名单，另由扫描脚本自检
+#          ".gitignore 里这一行还在不在" + "值是否已填"，靠闸门而不是靠报警来守；
+#        * strata-*.json（本地运行配置，含 api_key）、run-*.sh / run-*.bat（生成的启动
+#          脚本，可能内联 --api-key）—— 这类是"被 .gitignore 保护、却最容易被手滑复制
+#          出去"的文件，正是本条规则要抓的形状；
+#        * .tmp/ 与 .workbuddy/ 整体继续扫：前者是本项目自己的探针脚本与运行日志（日志里
+#          可能回显密钥），后者是记忆与 patchwork 副本，都属于"值被粘错地方"的现场。
+#
+#   3) 本扫描器自己的输出（reports/secrets/）—— 两边都忽略，已在上一条对齐。
+# ---------------------------------------------------------------------------
+[[allowlists]]
+description = "生成物与二进制（对应 .gitignore 的生成物段）：不可能含本项目凭据，扫它们只会放大误报面。"
+paths = [
+  '''(?:^|/)__pycache__/''',
+  '''\.pyc$''',
+  '''\.whl$''',
+  '''\.tar\.gz$''',
+  '''\.gguf$''',
+  '''\.nsys-rep$''',
+  '''\.sqlite$''',
+  '''\.npz$''',
+  '''^logs/''',
+  '''^build''',
+  '''^pack/''',
+  '''^packs/''',
+  '''^models/''',
+  '''^\.venv/''',
+  '''^third_party/(?:llama\.cpp|rocwmma)/''',
+  # 预下载的模型与 tokenizer 镜像（.gitignore 里的 engine-*/data/、engine-strata-rdna3/src/、
+  # downloads/）：vocab.json、merges.txt、tiktoken.model、wheel、源码 tarball。实测这三处约
+  # 24 MB，是整棵树里被扫得最多、也最没有意义的部分。注意只忽略这几个被整体忽略的子目录，
+  # engine-llamaccp-avalon/data/ 下仍跟踪的小清单（README、wheels-urls.txt）照旧扫。
+  '''^engine-vllm-rocm/data/(?:qwen4_awq_w4a16|wheel)/''',
+  '''^engine-strata-rdna3/(?:data|src|downloads)/''',
+]

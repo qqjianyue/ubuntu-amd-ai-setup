@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# 本仓库为 ubuntu-amd-ai-setup（AMD W7900D / gfx1100 单卡部署 Qwen4-35B-A3B）。
+# 三个引擎工程：engine-llamaccp-avalon/、engine-strata-rdna3/、engine-vllm-rocm/
+# （端口 8080/8081/8082），公共配置在 config/。
+# 远端布局：~/ubuntu-amd-ai-setup/{engine-llamaccp-avalon,engine-strata-rdna3,engine-vllm-rocm}
+# 以及公共依赖 ~/ubuntu-amd-ai-setup/rocm-10.2.0。
+# 忽略本地运行缓存与生成物（不删除，仅不纳入版本控制）。
+# ---------------------------------------------------------------------------
+
+# Python 字节码缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 下载/传输生成物（由 engine-llamaccp-avalon/scripts/prefetch.sh / upload-cache.sh 生成）
+engine-llamaccp-avalon/data/aria2-input.txt
+*.part
+*.aria2
+
+# 本地缓存目录（模型权重/安装包等大文件，不进版本库）
+engine-llamaccp-avalon/data/*.gguf
+engine-llamaccp-avalon/data/*.tar.gz
+engine-llamaccp-avalon/data/*.gz
+
+# 私密配置（api key / sudo 密码等，绝不入库）
+config/secret/ubuntu-private.conf
+
+# 本机私有：大文件备份根目录（2026-12-26 起）。
+# 仓库里的 config/data-backup.conf 默认留空（= 只用工作区），本机真实盘符放这里，
+# 仓库搬到别的机器时就不会带着失效的 F:/... 路径。
+config/data-backup.local.conf
+
+# engine-vllm-rocm 本地预下载缓存（模型权重 ~36 GB + wheel ~2.5 GB，不进版本库；
+# data/README.md、wheels-urls.txt、*.sha256 等小清单仍跟踪）
+engine-vllm-rocm/data/qwen4_awq_w4a16/
+engine-vllm-rocm/data/wheel/
+*.whl
+
+# engine-strata-rdna3 本地预下载缓存（模型 ~34 GB + 源码 tarball，不进版本库）
+engine-strata-rdna3/data/
+engine-strata-rdna3/src/
+engine-strata-rdna3/downloads/
+
+# 根级临时探针脚本（调试残留，不进版本库；只匹配根目录，
+# 不影响子目录内同名文件）
+/.tmp-*
+
+# 操作系统 / 编辑器杂项
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# 调试残留目录（与上面的 /.tmp-* 同源：根目录的临时探针脚本与日志；
+# git init 后单独成目录的 .tmp/ 也要挡，否则 55 个 probe-*.sh 与 *.log 会一起入库）
+.tmp/
+
+# 智能体会话状态（.workbuddy/memory 是过程记录，.workbuddy/tmp 是第三方 patchwork 副本，
+# 都不是本项目源码；原始材料仍在本地，不入库也不删除）
+.workbuddy/
+
+# gitleaks 扫描产物（scripts/secret-scan.* 生成；值已打码，但报告属于运行时输出不是源码）
+reports/secrets/

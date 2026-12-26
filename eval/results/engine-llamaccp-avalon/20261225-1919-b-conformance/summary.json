@@ -1,0 +1,87 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-llamaccp-avalon/20261225-1919-b-conformance",
+    "suite": "conformance",
+    "category": "conformance",
+    "tag": "b-conformance",
+    "started_at": "2026-12-25T19:19:56+08:00",
+    "duration_s": 7.068,
+    "engine": {
+      "id": "engine-llamaccp-avalon",
+      "adapter": "llamacpp",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-llamaccp-avalon/config/eval.json",
+      "max_context": 262144,
+      "engine_conf": "engine-llamaccp-avalon/config/llm.conf",
+      "quant": "IQ4K",
+      "kv_dtype": "q8_0/q4_0",
+      "speculative": "draft-mtp-4",
+      "profile": "q8_0-q4_0-256k-1slot-mtp"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_conformance",
+      "verified": false
+    },
+    "warmup": false,
+    "metric_source": {}
+  },
+  "cases": [
+    {
+      "case": "conformance",
+      "params": {
+        "checks": [
+          "large_payload_multiturn",
+          "multimodal_image"
+        ],
+        "not_applicable": {
+          "tool_schema_large": "Avalon 部署未启用 OpenAI 自动工具调用/工具解析器，tools + tool_choice=auto 契约不适用",
+          "tool_call_parse": "同上：未启用 --tool-call-parser，不提供 OpenAI tool_calls 解析契约",
+          "reasoning_effort_compat": "无 vLLM reasoning_effort 词汇兼容层（补丁 0004 仅用于 vLLM），OpenAI 客户端词汇兼容契约不适用",
+          "reasoning_content_split": "未启用 reasoning parser 的 content/reasoning_content 字段拆分契约；思考开关沿用 chat template",
+          "reasoning_stream_order": "同上：无 reasoning parser 的 SSE 思考/正文边界顺序契约",
+          "multimodal_video": "当前未提供可复现的真实 MP4 data URL 样片；按 SPEC §6.6 配置 params.video_data_url 后可启用",
+          "multimodal_unsupported": "多模态附件声明边界按 MiniMax Code 对 vLLM 的实测口径（engine-vllm-rocm/README.md §3.1），Avalon 未纳入该客户端声明"
+        },
+        "params": {
+          "tool_count": 31,
+          "tool_desc_chars": 220,
+          "system_prompt_lines": 1200,
+          "reasoning_effort_accepted": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "reasoning_effort_rejected": [],
+          "reasoning_max_tokens": 256,
+          "large_payload_rounds": 6,
+          "large_payload_chars_per_round": 30000,
+          "large_payload_max_tokens": [
+            8192
+          ],
+          "large_payload_include_tools": false
+        }
+      },
+      "stats": {},
+      "checks": {
+        "passed": 2,
+        "total": 2
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  },
+  "reference": "eval/SPEC.md §6.6（接口契约 conformance：仅 pass/fail，不进性能套件，不做跨引擎排名）"
+}

@@ -1,0 +1,45 @@
+# bench-conc.ps1 结果：BF16 KV + max_model_len=307200（300K）+ MTP-2（2026-12-23）
+# 服务启动日志（远端 ~/ubuntu-amd-ai-setup/engine-vllm-rocm/logs/serve.log）：
+#   Available KV cache memory: 17.23 GiB
+#   kv cache group sizes (1088, 1088, 1088, 1088, 8, 1088)
+#   GPU KV cache size: 643,705 tokens, Maximum concurrency for 307,200 tokens per request: 2.10x
+# 启动：PID 16595，health 200 约 140s（热缓存）；VRAM used ≈ 43.5 GiB；健康后首次请求触发若干 Triton JIT（QSA/GQA/fused_moe），
+# 首轮冷测 N=1 仅 52.5 tok/s，以下为第二轮热身后的稳态结果。
+# 命令：bench-conc.ps1 -Levels 1,2,4,8,16 -MaxTokens 256 -PromptTokens 0（短 prompt ~50 token，纯 decode 扩展性）
+# 口径同 README §3.1 场景 A：aggregate = 总 completion tokens / 批次墙钟；per-stream = aggregate / N。
+
+--- warm run (稳态，采用) ---
+N=1   ok=1/1    wall=   2.66s  prompt=     53  completion=   256  aggregate=   96.4 tok/s  per-stream=  96.4 tok/s  latency(mean/max)=2.45s/2.45s
+N=2   ok=2/2    wall=   3.48s  prompt=    106  completion=   512  aggregate=  147.0 tok/s  per-stream=  73.5 tok/s  latency(mean/max)=3.41s/3.48s
+N=4   ok=4/4    wall=   3.94s  prompt=    212  completion=  1024  aggregate=  260.1 tok/s  per-stream=  65.0 tok/s  latency(mean/max)=3.73s/3.93s
+N=8   ok=8/8    wall=   5.74s  prompt=    424  completion=  2048  aggregate=  356.7 tok/s  per-stream=  44.6 tok/s  latency(mean/max)=5.25s/5.74s
+N=16  ok=16/16  wall=   8.21s  prompt=    848  completion=  4096  aggregate=  498.9 tok/s  per-stream=  31.2 tok/s  latency(mean/max)=7.55s/7.89s
+
+scale vs single-stream:
+N=1  per-stream 96.4 (100.0%)   aggregate 96.4  (1.00x)
+N=2  per-stream 73.5 ( 76.2%)   aggregate 147.0 (1.52x)
+N=4  per-stream 65.0 ( 67.4%)   aggregate 260.1 (2.70x)
+N=8  per-stream 44.6 ( 46.3%)   aggregate 356.7 (3.70x)
+N=16 per-stream 31.2 ( 32.4%)   aggregate 498.9 (5.18x)
+
+--- cold run (首轮，含 Triton JIT 编译，仅留档) ---
+N=1  wall=4.87s  aggregate=52.5  per-stream=52.5
+N=2  wall=3.55s  aggregate=144.1 per-stream=72.0
+N=4  wall=4.04s  aggregate=253.5 per-stream=63.4
+N=8  wall=10.66s aggregate=192.2 per-stream=24.0
+N=16 wall=10.30s aggregate=397.8 per-stream=24.9
+
+# 对照（同口径 bench-conc.ps1，2026-12-22 FP8 KV + 512K + MTP-3，README §3.1 场景 A，max_num_seqs=16）：
+# N=1 90.8 / N=2 69.7 / N=4 44.3 / N=8 34.0 / N=16 24.8 per-stream（aggregate N=16 396.2）
+
+# 单流复测（2026-12-23，BF16 KV + 300K + MTP-2，服务 PID 16595，同上运行态）：
+# 1) 同 MTP 选型协议（3 prompts × max_tokens=300 × 4 轮，共 3600 completion tokens，先 warmup）：
+#    avg_tps=106.2，total_wall=33.91s；rounds：108.3 / 103.5 / 104.0 / 109.2 tok/s（8.31/8.70/8.66/8.24 s）
+#    MTP 增量：drafts=1731、draft_tokens=3462、accepted=1863、mean_accept_len=2.076、
+#    per-position accept=72.0% / 35.6%；与旧 FP8+512K+MTP-2（101.9 tok/s）同口径对比 +4.2%。
+#    原始 JSON：data/bench-bf16-300k-mtp2-20261223.json（远端 logs/bench-bf16-300k-mtp2.json）。
+# 2) bench-conc.ps1 -Levels 1,1,1 -MaxTokens 256 -PromptTokens 0（短 prompt 53 token，单条请求，非热身一轮后）：
+#    85.6 / 101.8 / 107.4 tok/s（2.99 / 2.51 / 2.38 s）。第一条偏低对应服务日志该 prompt 草稿接受率仅 47.0%
+#    （mean acceptance length 1.94），后两条 53.4%~59.5%（mean 2.07~2.19）；且为单样本 256 token，波动大。
+# 结论：decode 的 MTP-2 优化仍在（接受率、平均接受长度与旧测试一致），BF16 相对 FP8 单流约 +3~4%；
+#        多流表里的 N=1 96.4 只是不同协议的单次小样本，不是 decode 优化消失。

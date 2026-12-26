@@ -1,0 +1,1336 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-vllm-rocm/20261225-2038-v-concurrency",
+    "suite": "concurrency",
+    "tag": "v-concurrency",
+    "started_at": "2026-12-25T20:38:41+08:00",
+    "duration_s": 280.028,
+    "engine": {
+      "id": "engine-vllm-rocm",
+      "adapter": "vllm",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-vllm-rocm/config/eval.json",
+      "max_context": 307200,
+      "engine_conf": "engine-vllm-rocm/config/engine-vllm-rocm.conf",
+      "quant": "AWQ-W4A16",
+      "kv_dtype": "bf16",
+      "speculative": "mtp-2",
+      "profile": "bf16-300k-mtp2"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "token_ids",
+    "no_cache": {
+      "method": "cache_salt+random_token_ids",
+      "verified": true
+    },
+    "temperature": 0,
+    "seed": 42,
+    "npredict": 256,
+    "repeats": 1,
+    "warmup": true,
+    "metric_source": {
+      "e2e_tok_s": "client",
+      "ttft_s": "client",
+      "client_wall_s": "client",
+      "aggregate_tok_s": "client",
+      "aggregate_prefill_tok_s": "client",
+      "per_stream_tok_s": "derived",
+      "latency_mean_s": "client",
+      "latency_max_s": "client"
+    }
+  },
+  "cases": [
+    {
+      "case": "N1-short",
+      "params": {
+        "streams": 1,
+        "level": 1,
+        "prompt_tokens": [
+          50
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 97.5,
+          "min": 97.5,
+          "max": 97.5,
+          "mean": 97.5,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 19.0,
+          "min": 19.0,
+          "max": 19.0,
+          "mean": 19.0,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 97.5,
+          "min": 97.5,
+          "max": 97.5,
+          "mean": 97.5,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 2.625,
+          "min": 2.625,
+          "max": 2.625,
+          "mean": 2.625,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 2.625,
+          "min": 2.625,
+          "max": 2.625,
+          "mean": 2.625,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 97.5,
+          "min": 97.5,
+          "max": 97.5,
+          "mean": 97.5,
+          "n": 1
+        },
+        "ttft_s": {
+          "median": 0.093,
+          "min": 0.093,
+          "max": 0.093,
+          "mean": 0.093,
+          "n": 1
+        },
+        "client_wall_s": {
+          "median": 2.625,
+          "min": 2.625,
+          "max": 2.625,
+          "mean": 2.625,
+          "n": 1
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 1
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 1
+        },
+        "mem_avail_min_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 1
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 1
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 1
+        },
+        "mem_avail_before_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 1
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 1
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N1-p19000",
+      "params": {
+        "streams": 1,
+        "level": 1,
+        "prompt_tokens": [
+          19000
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 26.8,
+          "min": 26.8,
+          "max": 26.8,
+          "mean": 26.8,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 1989.9,
+          "min": 1989.9,
+          "max": 1989.9,
+          "mean": 1989.9,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 26.8,
+          "min": 26.8,
+          "max": 26.8,
+          "mean": 26.8,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 9.546,
+          "min": 9.546,
+          "max": 9.546,
+          "mean": 9.546,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 9.546,
+          "min": 9.546,
+          "max": 9.546,
+          "mean": 9.546,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 26.8,
+          "min": 26.8,
+          "max": 26.8,
+          "mean": 26.8,
+          "n": 1
+        },
+        "ttft_s": {
+          "median": 7.811,
+          "min": 7.811,
+          "max": 7.811,
+          "mean": 7.811,
+          "n": 1
+        },
+        "client_wall_s": {
+          "median": 9.546,
+          "min": 9.546,
+          "max": 9.546,
+          "mean": 9.546,
+          "n": 1
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 1
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 1
+        },
+        "mem_avail_min_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 1
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 1
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 1
+        },
+        "mem_avail_before_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 1
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 1
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N2-short",
+      "params": {
+        "streams": 2,
+        "level": 2,
+        "prompt_tokens": [
+          50,
+          50
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 213.6,
+          "min": 213.6,
+          "max": 213.6,
+          "mean": 213.6,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 41.7,
+          "min": 41.7,
+          "max": 41.7,
+          "mean": 41.7,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 106.8,
+          "min": 106.8,
+          "max": 106.8,
+          "mean": 106.8,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 2.375,
+          "min": 2.375,
+          "max": 2.375,
+          "mean": 2.375,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 2.397,
+          "min": 2.397,
+          "max": 2.397,
+          "mean": 2.397,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 107.8,
+          "min": 106.8,
+          "max": 108.7,
+          "mean": 107.8,
+          "n": 2
+        },
+        "ttft_s": {
+          "median": 0.129,
+          "min": 0.123,
+          "max": 0.134,
+          "mean": 0.129,
+          "n": 2
+        },
+        "client_wall_s": {
+          "median": 2.375,
+          "min": 2.354,
+          "max": 2.397,
+          "mean": 2.375,
+          "n": 2
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 2
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 2
+        },
+        "mem_avail_min_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 2
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 2
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 2
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N2-p19000",
+      "params": {
+        "streams": 2,
+        "level": 2,
+        "prompt_tokens": [
+          19000,
+          19000
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 27.3,
+          "min": 27.3,
+          "max": 27.3,
+          "mean": 27.3,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 2023.2,
+          "min": 2023.2,
+          "max": 2023.2,
+          "mean": 2023.2,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 13.6,
+          "min": 13.6,
+          "max": 13.6,
+          "mean": 13.6,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 18.293,
+          "min": 18.293,
+          "max": 18.293,
+          "mean": 18.293,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 18.78,
+          "min": 18.78,
+          "max": 18.78,
+          "mean": 18.78,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 14.0,
+          "min": 13.6,
+          "max": 14.4,
+          "mean": 14.0,
+          "n": 2
+        },
+        "ttft_s": {
+          "median": 11.883,
+          "min": 7.863,
+          "max": 15.903,
+          "mean": 11.883,
+          "n": 2
+        },
+        "client_wall_s": {
+          "median": 18.293,
+          "min": 17.806,
+          "max": 18.78,
+          "mean": 18.293,
+          "n": 2
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 2
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 2
+        },
+        "mem_avail_min_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 2
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 2
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 2
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N4-short",
+      "params": {
+        "streams": 4,
+        "level": 4,
+        "prompt_tokens": [
+          50,
+          50,
+          50,
+          50
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 386.7,
+          "min": 386.7,
+          "max": 386.7,
+          "mean": 386.7,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 75.5,
+          "min": 75.5,
+          "max": 75.5,
+          "mean": 75.5,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 96.7,
+          "min": 96.7,
+          "max": 96.7,
+          "mean": 96.7,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 2.647,
+          "min": 2.647,
+          "max": 2.647,
+          "mean": 2.647,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 2.647,
+          "min": 2.647,
+          "max": 2.647,
+          "mean": 2.647,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 96.7,
+          "min": 96.7,
+          "max": 96.7,
+          "mean": 96.7,
+          "n": 4
+        },
+        "ttft_s": {
+          "median": 0.259,
+          "min": 0.256,
+          "max": 0.261,
+          "mean": 0.259,
+          "n": 4
+        },
+        "client_wall_s": {
+          "median": 2.647,
+          "min": 2.646,
+          "max": 2.647,
+          "mean": 2.647,
+          "n": 4
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 4
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 4
+        },
+        "mem_avail_min_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 4
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 4
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 4
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N4-p19000",
+      "params": {
+        "streams": 4,
+        "level": 4,
+        "prompt_tokens": [
+          19000,
+          19000,
+          19000,
+          19000
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 29.9,
+          "min": 29.9,
+          "max": 29.9,
+          "mean": 29.9,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 2218.5,
+          "min": 2218.5,
+          "max": 2218.5,
+          "mean": 2218.5,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 7.5,
+          "min": 7.5,
+          "max": 7.5,
+          "mean": 7.5,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 33.665,
+          "min": 33.665,
+          "max": 33.665,
+          "mean": 33.665,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 34.256,
+          "min": 34.256,
+          "max": 34.256,
+          "mean": 34.256,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 7.6,
+          "min": 7.5,
+          "max": 7.8,
+          "mean": 7.6,
+          "n": 4
+        },
+        "ttft_s": {
+          "median": 19.855,
+          "min": 7.847,
+          "max": 31.94,
+          "mean": 19.874,
+          "n": 4
+        },
+        "client_wall_s": {
+          "median": 33.695,
+          "min": 33.013,
+          "max": 34.256,
+          "mean": 33.665,
+          "n": 4
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 4
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 4
+        },
+        "mem_avail_min_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 4
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 4
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 4
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N8-short",
+      "params": {
+        "streams": 8,
+        "level": 8,
+        "prompt_tokens": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 549.1,
+          "min": 549.1,
+          "max": 549.1,
+          "mean": 549.1,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 107.2,
+          "min": 107.2,
+          "max": 107.2,
+          "mean": 107.2,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 68.6,
+          "min": 68.6,
+          "max": 68.6,
+          "mean": 68.6,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 3.603,
+          "min": 3.603,
+          "max": 3.603,
+          "mean": 3.603,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 3.73,
+          "min": 3.73,
+          "max": 3.73,
+          "mean": 3.73,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 71.7,
+          "min": 68.6,
+          "max": 71.7,
+          "mean": 71.1,
+          "n": 8
+        },
+        "ttft_s": {
+          "median": 0.236,
+          "min": 0.18,
+          "max": 0.237,
+          "mean": 0.229,
+          "n": 8
+        },
+        "client_wall_s": {
+          "median": 3.572,
+          "min": 3.571,
+          "max": 3.73,
+          "mean": 3.603,
+          "n": 8
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 8
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 8
+        },
+        "mem_avail_min_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 8
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 8
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 8
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 8
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 8
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N8-p19000",
+      "params": {
+        "streams": 8,
+        "level": 8,
+        "prompt_tokens": [
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 30.5,
+          "min": 30.5,
+          "max": 30.5,
+          "mean": 30.5,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 2267.3,
+          "min": 2267.3,
+          "max": 2267.3,
+          "mean": 2267.3,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 3.8,
+          "min": 3.8,
+          "max": 3.8,
+          "mean": 3.8,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 62.674,
+          "min": 62.674,
+          "max": 62.674,
+          "mean": 62.674,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 67.034,
+          "min": 67.034,
+          "max": 67.034,
+          "mean": 67.034,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 3.9,
+          "min": 3.8,
+          "max": 5.3,
+          "mean": 4.1,
+          "n": 8
+        },
+        "ttft_s": {
+          "median": 35.971,
+          "min": 7.83,
+          "max": 64.439,
+          "mean": 36.041,
+          "n": 8
+        },
+        "client_wall_s": {
+          "median": 65.4,
+          "min": 48.621,
+          "max": 67.034,
+          "mean": 62.674,
+          "n": 8
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 8
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 8
+        },
+        "mem_avail_min_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 8
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 8
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 8
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 8
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 8
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N16-short",
+      "params": {
+        "streams": 16,
+        "level": 16,
+        "prompt_tokens": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 704.9,
+          "min": 704.9,
+          "max": 704.9,
+          "mean": 704.9,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 137.7,
+          "min": 137.7,
+          "max": 137.7,
+          "mean": 137.7,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 44.1,
+          "min": 44.1,
+          "max": 44.1,
+          "mean": 44.1,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 5.006,
+          "min": 5.006,
+          "max": 5.006,
+          "mean": 5.006,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 5.81,
+          "min": 5.81,
+          "max": 5.81,
+          "mean": 5.81,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 52.4,
+          "min": 44.1,
+          "max": 53.5,
+          "mean": 51.3,
+          "n": 16
+        },
+        "ttft_s": {
+          "median": 0.38,
+          "min": 0.192,
+          "max": 0.381,
+          "mean": 0.368,
+          "n": 16
+        },
+        "client_wall_s": {
+          "median": 4.885,
+          "min": 4.786,
+          "max": 5.81,
+          "mean": 5.006,
+          "n": 16
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 16
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 16
+        },
+        "mem_avail_min_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 16
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 16
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 16
+        },
+        "mem_avail_before_gib": {
+          "median": 30.31,
+          "min": 30.31,
+          "max": 30.31,
+          "mean": 30.31,
+          "n": 16
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    {
+      "case": "N16-p19000",
+      "params": {
+        "streams": 16,
+        "level": 16,
+        "prompt_tokens": [
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000,
+          19000
+        ],
+        "npredict": 256,
+        "repeats": 1
+      },
+      "stats": {
+        "aggregate_tok_s": {
+          "median": 30.9,
+          "min": 30.9,
+          "max": 30.9,
+          "mean": 30.9,
+          "n": 1
+        },
+        "aggregate_prefill_tok_s": {
+          "median": 2293.9,
+          "min": 2293.9,
+          "max": 2293.9,
+          "mean": 2293.9,
+          "n": 1
+        },
+        "per_stream_tok_s": {
+          "median": 1.9,
+          "min": 1.9,
+          "max": 1.9,
+          "mean": 1.9,
+          "n": 1
+        },
+        "latency_mean_s": {
+          "median": 102.811,
+          "min": 102.811,
+          "max": 102.811,
+          "mean": 102.811,
+          "n": 1
+        },
+        "latency_max_s": {
+          "median": 132.507,
+          "min": 132.507,
+          "max": 132.507,
+          "mean": 132.507,
+          "n": 1
+        },
+        "e2e_tok_s": {
+          "median": 2.3,
+          "min": 1.9,
+          "max": 5.2,
+          "mean": 2.8,
+          "n": 16
+        },
+        "ttft_s": {
+          "median": 68.625,
+          "min": 7.844,
+          "max": 129.858,
+          "mean": 68.687,
+          "n": 16
+        },
+        "client_wall_s": {
+          "median": 110.118,
+          "min": 49.158,
+          "max": 132.507,
+          "mean": 102.811,
+          "n": 16
+        },
+        "vram_peak_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 16
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 16
+        },
+        "mem_avail_min_gib": {
+          "median": 30.3,
+          "min": 30.3,
+          "max": 30.3,
+          "mean": 30.3,
+          "n": 16
+        },
+        "vram_before_gib": {
+          "median": 46.81,
+          "min": 46.81,
+          "max": 46.81,
+          "mean": 46.81,
+          "n": 16
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 16
+        },
+        "mem_avail_before_gib": {
+          "median": 30.32,
+          "min": 30.32,
+          "max": 30.32,
+          "mean": 30.32,
+          "n": 16
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.01,
+          "min": 0.01,
+          "max": 0.01,
+          "mean": 0.01,
+          "n": 16
+        }
+      },
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  }
+}

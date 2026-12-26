@@ -1,0 +1,48 @@
+--- a/vllm/transformers_utils/config.py
++++ b/vllm/transformers_utils/config.py
+@@ -286,6 +286,36 @@
+         _register_config_class(model_type, _CONFIG_REGISTRY[model_type])
+ 
+ 
++def _register_qwen4_moe_config_aliases() -> None:
++    """Register Qwen4Moe* config aliases for Qwen4 checkpoints.
++
++    Transformers only ships the Qwen4Exp* names, while some Qwen4 checkpoints
++    (e.g. Qwen4-35B-A3B-AWQ-W4A16) declare model_type ``qwen4_moe`` /
++    ``qwen4_moe_text`` / ``qwen4_moe_vision`` in config.json.
++    """
++    from transformers.models.qwen4_exp.configuration_qwen4_exp import (
++        Qwen4ExpConfig,
++        Qwen4ExpTextConfig,
++        Qwen4ExpVisionConfig,
++    )
++
++    class Qwen4MoeConfig(Qwen4ExpConfig):
++        model_type = "qwen4_moe"
++
++    class Qwen4MoeTextConfig(Qwen4ExpTextConfig):
++        model_type = "qwen4_moe_text"
++
++    class Qwen4MoeVisionConfig(Qwen4ExpVisionConfig):
++        model_type = "qwen4_moe_vision"
++
++    for model_type, config_class in (
++        ("qwen4_moe", Qwen4MoeConfig),
++        ("qwen4_moe_text", Qwen4MoeTextConfig),
++        ("qwen4_moe_vision", Qwen4MoeVisionConfig),
++    ):
++        AutoConfig.register(model_type, config_class, exist_ok=True)
++
++
+ def is_rope_parameters_nested(rope_parameters: dict[str, Any]) -> bool:
+     """Check if rope_parameters is nested by layer types."""
+     # Cannot be nested if rope_parameters is empty
+@@ -397,6 +427,8 @@
+         )
+         # Use custom model class if it's in our registry
+         model_type = config_dict.get("model_type")
++        if model_type in {"qwen4_moe", "qwen4_moe_text", "qwen4_moe_vision"}:
++            _register_qwen4_moe_config_aliases()
+         if model_type is None:
+             model_type = (
+                 "speculators"

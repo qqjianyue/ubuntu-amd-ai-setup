@@ -1,0 +1,53 @@
+--- a/vllm/model_executor/models/registry.py
++++ b/vllm/model_executor/models/registry.py
+@@ -113,6 +113,11 @@
+     "Gemma4ForCausalLM": ("gemma4", "Gemma4ForCausalLM"),
+     "Qwen3NextForCausalLM": ("qwen3_next", "Qwen3NextForCausalLM"),
+     "Qwen4ExpForCausalLM": (
++        "vllm.models.qwen4_exp",
++        "Qwen4ExpForCausalLM",
++    ),
++    # Community ROCm/RDNA3 alias: Qwen4Moe checkpoints use the Qwen4Exp model.
++    "Qwen4MoeForCausalLM": (
+         "vllm.models.qwen4_exp",
+         "Qwen4ExpForCausalLM",
+     ),
+@@ -643,6 +648,11 @@
+         "Qwen3_5MoeForConditionalGeneration",
+     ),
+     "Qwen4ExpForConditionalGeneration": (
++        "vllm.models.qwen4_exp",
++        "Qwen4ExpForConditionalGeneration",
++    ),
++    # Community ROCm/RDNA3 alias: Qwen4Moe checkpoints use the Qwen4Exp model.
++    "Qwen4MoeForConditionalGeneration": (
+         "vllm.models.qwen4_exp",
+         "Qwen4ExpForConditionalGeneration",
+     ),
+--- a/vllm/config/engram.py
++++ b/vllm/config/engram.py
+@@ -24,6 +24,8 @@
+     "HYV4FlashVLForConditionalGeneration": "engram_layer_ids",
+     "Qwen4ExpForCausalLM": "ple_layer_ids",
+     "Qwen4ExpForConditionalGeneration": "ple_layer_ids",
++    "Qwen4MoeForCausalLM": "ple_layer_ids",
++    "Qwen4MoeForConditionalGeneration": "ple_layer_ids",
+ }
+ # Fields of models whose tables an Engram pool can split (`peer_group_size`).
+ _PEER_GROUP_FIELDS = {"engram_layer_ids", "ple_layer_ids"}
+--- a/vllm/config/speculative.py
++++ b/vllm/config/speculative.py
+@@ -1066,7 +1066,12 @@
+             hf_config.update(
+                 {"n_predict": n_predict, "architectures": ["Qwen3NextMTP"]}
+             )
+-        if hf_config.model_type in {"qwen4_exp", "qwen4_exp_text"}:
++        if hf_config.model_type in {
++            "qwen4_exp",
++            "qwen4_exp_text",
++            "qwen4_moe",
++            "qwen4_moe_text",
++        }:
+             hf_config.model_type = "qwen4_exp_mtp"
+         if hf_config.model_type == "qwen4_exp_mtp":
+             text_config = get_hf_text_config(hf_config)

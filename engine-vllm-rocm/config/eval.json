@@ -1,0 +1,95 @@
+{
+  "schema": "llm-eval-config/v1",
+  "engine": "engine-vllm-rocm",
+  "adapter": "vllm",
+  "engine_conf": "engine-vllm-rocm/config/engine-vllm-rocm.conf",
+  "engine_meta": {
+    "quant": "AWQ-W4A16",
+    "kv_dtype": "bf16",
+    "speculative": "mtp-2",
+    "profile": "bf16-300k-mtp2"
+  },
+  "description": "vLLM ROCm（0.35.0+rocm101）评测能力配置。limits 来自 engine-vllm-rocm.conf：max_model_len=307200、max_num_seqs=16。single 走 /v1/completions 流式 token id 数组 + 每 trial 唯一 cache_salt + stream_options.include_usage（无需重启关缓存；见 README §3.1「256K 无缓存 prefill 实测」）。服务端不提供 llama.cpp 风格 timings：prefill_tok_s/decode_tok_s 取 /metrics 的 request_prefill_time_seconds / request_decode_time_seconds 逐 trial 增量（每 trial 前后快照，count 增量必须为 1，并发请求判污染失败），草稿统计取 spec_decode counters 增量；e2e_tok_s/ttft_s 为客户端，decode_step_tok_s 由 metrics 换算（derived）。concurrency 走流式 /v1/completions + 每流唯一 cache_salt + include_usage（并发批不查 /metrics，避免并发指标污染：每流只记客户端 e2e/ttft/wall 与 usage 计数），按 suites.concurrency.levels 定义的档位（当前 [1,2,4,8,16]）测试，上限取 limits.max_streams（= max_num_seqs=16），超档拒绝运行。",
+  "remote": {
+    "deploy_root": "ubuntu-amd-ai-setup/engine-vllm-rocm"
+  },
+  "endpoint": {
+    "base_url": "http://127.0.0.1:8082",
+    "client_base_url": "http://192.168.31.160:8082",
+    "api_key_file": "ubuntu-amd-ai-setup/engine-vllm-rocm/etc/api-key",
+    "api_key_env": "VLLM_API_KEY",
+    "model": "qwen4-35b-a3b",
+    "metrics_path": "/metrics"
+  },
+  "limits": {
+    "max_context": 307200,
+    "max_streams": 16
+  },
+  "warmup": true,
+  "suites": {
+    "smoke": {
+      "enabled": true,
+      "checks": ["health", "auth", "models", "chat", "chat_stream", "health_generate", "version", "tokenize_roundtrip", "metrics", "deployment_probe"],
+      "probe": { "process_pattern": "engine-vllm-rocm/venv/bin/vllm" }
+    },
+    "single": {
+      "enabled": true,
+      "prompt_mode": "token_ids",
+      "retrieval": "none",
+      "npredict": 256,
+      "repeats": 3,
+      "cases": [
+        { "name": "2K", "tokens": 2048, "repeats": 3 },
+        { "name": "4K", "tokens": 4096, "repeats": 3 },
+        { "name": "16K", "tokens": 16384, "repeats": 3 },
+        { "name": "32K", "tokens": 32768, "repeats": 3 },
+        { "name": "128K", "tokens": 131072, "repeats": 1 }
+      ]
+    },
+    "ref440257": {
+      "enabled": true,
+      "npredict": 256,
+      "repeats": 2
+    },
+    "concurrency": {
+      "enabled": true,
+      "prompt_mode": "token_ids",
+      "levels": [1, 2, 4, 8, 16],
+      "prompt_tokens": [0, 19000],
+      "npredict": 256,
+      "repeats": 1
+    },
+    "spec_stats": {
+      "enabled": true,
+      "source": "metrics",
+      "prompts": 3,
+      "npredict": 300,
+      "repeats": 4
+    },
+    "conformance": {
+      "enabled": true,
+      "checks": [
+        "tool_schema_large",
+        "tool_call_parse",
+        "reasoning_effort_compat",
+        "reasoning_content_split",
+        "reasoning_stream_order",
+        "multimodal_image",
+        "multimodal_unsupported",
+        "large_payload_multiturn"
+      ],
+      "not_applicable": {
+        "multimodal_video": "尚未提供可复现的真实 MP4 data URL 样片；按 SPEC §6.6 配置 params.video_data_url 后可启用（历史实测见 engine-vllm-rocm/README.md §3.1 第 3 点）"
+      },
+      "params": {
+        "reasoning_effort_accepted": ["none", "minimal", "low", "medium", "high", "max"],
+        "reasoning_effort_rejected": ["off", "ultra"],
+        "large_payload_include_tools": true
+      }
+    },
+    "quality": {
+      "enabled": true,
+      "repeats": 3
+    }
+  }
+}

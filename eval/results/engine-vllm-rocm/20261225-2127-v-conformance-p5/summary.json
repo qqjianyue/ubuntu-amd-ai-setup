@@ -1,0 +1,91 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-vllm-rocm/20261225-2127-v-conformance-p5",
+    "suite": "conformance",
+    "category": "conformance",
+    "tag": "v-conformance-p5",
+    "started_at": "2026-12-25T21:27:23+08:00",
+    "duration_s": 37.684,
+    "engine": {
+      "id": "engine-vllm-rocm",
+      "adapter": "vllm",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-vllm-rocm/config/eval.json",
+      "max_context": 307200,
+      "engine_conf": "engine-vllm-rocm/config/engine-vllm-rocm.conf",
+      "quant": "AWQ-W4A16",
+      "kv_dtype": "bf16",
+      "speculative": "mtp-2",
+      "profile": "bf16-300k-mtp2"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_conformance",
+      "verified": false
+    },
+    "warmup": false,
+    "metric_source": {}
+  },
+  "cases": [
+    {
+      "case": "conformance",
+      "params": {
+        "checks": [
+          "tool_schema_large",
+          "tool_call_parse",
+          "reasoning_effort_compat",
+          "reasoning_content_split",
+          "reasoning_stream_order",
+          "multimodal_image",
+          "multimodal_unsupported",
+          "large_payload_multiturn"
+        ],
+        "not_applicable": {
+          "multimodal_video": "尚未提供可复现的真实 MP4 data URL 样片；按 SPEC §6.6 配置 params.video_data_url 后可启用（历史实测见 engine-vllm-rocm/README.md §3.1 第 3 点）"
+        },
+        "params": {
+          "tool_count": 31,
+          "tool_desc_chars": 220,
+          "system_prompt_lines": 1200,
+          "reasoning_effort_accepted": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "reasoning_effort_rejected": [
+            "off",
+            "ultra"
+          ],
+          "reasoning_max_tokens": 256,
+          "large_payload_rounds": 12,
+          "large_payload_chars_per_round": 30000,
+          "large_payload_max_tokens": [
+            64000,
+            8192
+          ],
+          "large_payload_include_tools": true
+        }
+      },
+      "stats": {},
+      "checks": {
+        "passed": 8,
+        "total": 8
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  },
+  "reference": "eval/SPEC.md §6.6（接口契约 conformance：仅 pass/fail，不进性能套件，不做跨引擎排名）"
+}

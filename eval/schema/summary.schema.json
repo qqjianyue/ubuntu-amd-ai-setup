@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llm-eval-summary.v1.schema.json",
+  "title": "Standard evaluation result summary (llm-eval/v1)",
+  "description": "标准结果 summary.json（每个 run 一份，机器真源）。字段语义与公式见 eval/SPEC.md。",
+  "type": "object",
+  "required": ["schema", "run", "protocol", "cases", "checks"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "llm-eval/v1" },
+    "run": {
+      "type": "object",
+      "required": ["id", "suite", "tag", "started_at", "duration_s", "engine"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^engine-[a-z0-9-]+/[0-9]{8}-[0-9]{4}-[A-Za-z0-9._-]+$" },
+        "suite": { "enum": ["smoke", "single", "ref440257", "concurrency", "spec_stats", "conformance", "quality"] },
+        "category": {
+          "enum": ["performance", "capability", "conformance"],
+          "description": "评测类别（SPEC §1）：性能基准 / 能力精度 / 接口契约；conformance 套件为 conformance，其余省略"
+        },
+        "tag": { "type": "string", "minLength": 1 },
+        "started_at": { "type": "string", "description": "ISO-8601 带时区" },
+        "duration_s": { "type": "number", "minimum": 0 },
+        "engine": {
+          "type": "object",
+          "required": ["id", "adapter", "model"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^engine-[a-z0-9-]+$" },
+            "adapter": { "enum": ["llamacpp", "strata", "vllm"] },
+            "model": { "type": "string" },
+            "quant": { "type": "string" },
+            "kv_dtype": { "type": "string" },
+            "speculative": { "type": "string", "description": "如 mtp-2 / dflash2 / none" },
+            "profile": { "type": "string" },
+            "baseline": { "type": "string", "description": "部署基线名（engine-*/config/baselines/<name>.json）；无基线概念的引擎省略" },
+            "max_context": { "type": "integer", "minimum": 1 },
+            "config_ref": { "type": "string" },
+            "engine_conf": { "type": "string" },
+            "runtime": {
+              "type": "object",
+              "description": "运行期探测信息（vLLM：/version 与实际使用的 spec_decode 指标名；SPEC §6.5）",
+              "additionalProperties": false,
+              "properties": {
+                "engine_version": { "type": "string" },
+                "spec_decode": {
+                  "type": "object",
+                  "required": ["available", "source"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": { "type": "boolean" },
+                    "source": { "enum": ["metrics", "timings"] },
+                    "metrics": {
+                      "type": "object",
+                      "additionalProperties": { "type": ["string", "null"] }
+                    },
+                    "reason": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": { "type": "string" },
+            "gpu": { "type": "string" },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "required": ["prompt_mode", "no_cache", "warmup", "metric_source"],
+      "additionalProperties": false,
+      "properties": {
+        "prompt_mode": { "enum": ["token_ids", "text_exact", "none"] },
+        "no_cache": {
+          "type": "object",
+          "required": ["method", "verified"],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "type": "string", "minLength": 1 },
+            "verified": { "type": "boolean" }
+          }
+        },
+        "temperature": { "type": "number" },
+        "seed": { "type": "integer" },
+        "npredict": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 1 },
+        "warmup": { "type": "boolean" },
+        "metric_source": {
+          "type": "object",
+          "description": "指标名 -> 来源：timings | metrics | client | derived",
+          "additionalProperties": { "enum": ["timings", "metrics", "client", "derived"] }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["case", "params", "stats", "checks"],
+        "additionalProperties": false,
+        "properties": {
+          "case": { "type": "string", "minLength": 1 },
+          "params": { "type": "object" },
+          "stats": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/$defs/statBlock" }
+          },
+          "checks": {
+            "type": "object",
+            "required": ["passed", "total"],
+            "additionalProperties": false,
+            "properties": {
+              "passed": { "type": "integer", "minimum": 0 },
+              "total": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "required": ["passed", "failed"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "failed": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "reference": {
+      "type": "string",
+      "description": "Optional load-reference note (e.g. ref440257 workload provenance)."
+    }
+  },
+  "$defs": {
+    "statBlock": {
+      "type": "object",
+      "required": ["median", "min", "max", "mean", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "median": { "type": ["number", "null"] },
+        "min": { "type": ["number", "null"] },
+        "max": { "type": ["number", "null"] },
+        "mean": { "type": ["number", "null"] },
+        "n": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

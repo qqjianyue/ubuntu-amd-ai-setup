@@ -1,0 +1,63 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-strata-rdna3/20261225-2002-s-smoke",
+    "suite": "smoke",
+    "tag": "s-smoke",
+    "started_at": "2026-12-25T20:02:25+08:00",
+    "duration_s": 0.727,
+    "engine": {
+      "id": "engine-strata-rdna3",
+      "adapter": "strata",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-strata-rdna3/config/eval.json",
+      "max_context": 131072,
+      "engine_conf": "engine-strata-rdna3/config/strata.conf",
+      "quant": "UD-Q4_K_M",
+      "kv_dtype": "int8"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_smoke",
+      "verified": false
+    },
+    "temperature": 0,
+    "seed": 42,
+    "warmup": false,
+    "metric_source": {
+      "ttft_s": "client",
+      "client_wall_s": "client"
+    }
+  },
+  "cases": [
+    {
+      "case": "smoke",
+      "params": {
+        "checks": [
+          "health",
+          "auth",
+          "models",
+          "chat",
+          "chat_stream",
+          "props",
+          "deployment_probe"
+        ]
+      },
+      "stats": {},
+      "checks": {
+        "passed": 7,
+        "total": 7
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  }
+}

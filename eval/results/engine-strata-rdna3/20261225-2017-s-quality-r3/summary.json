@@ -1,0 +1,6231 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-strata-rdna3/20261225-2017-s-quality-r3",
+    "suite": "quality",
+    "tag": "s-quality-r3",
+    "started_at": "2026-12-25T20:17:48+08:00",
+    "duration_s": 126.295,
+    "engine": {
+      "id": "engine-strata-rdna3",
+      "adapter": "strata",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-strata-rdna3/config/eval.json",
+      "max_context": 131072,
+      "engine_conf": "engine-strata-rdna3/config/strata.conf",
+      "quant": "UD-Q4_K_M",
+      "kv_dtype": "int8",
+      "speculative": "dflash2",
+      "profile": "dflash2"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "text_exact",
+    "no_cache": {
+      "method": "cache_prompt_false+server_cache_off+unique_text",
+      "verified": true
+    },
+    "temperature": 0,
+    "seed": 42,
+    "repeats": 3,
+    "warmup": true,
+    "metric_source": {
+      "prefill_tok_s": "timings",
+      "decode_tok_s": "timings",
+      "decode_step_tok_s": "timings",
+      "e2e_tok_s": "client",
+      "ttft_s": "client",
+      "client_wall_s": "client",
+      "draft_accept_rate": "timings",
+      "mean_accept_len": "timings"
+    }
+  },
+  "cases": [
+    {
+      "case": "instr-wc-en-8",
+      "params": {
+        "task": "instruction",
+        "family": "wc-en",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 42
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 507.9,
+          "min": 507.9,
+          "max": 507.9,
+          "mean": 507.9,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 179.53,
+          "min": 179.53,
+          "max": 179.53,
+          "mean": 179.53,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 89.77,
+          "min": 89.77,
+          "max": 89.77,
+          "mean": 89.77,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 67.4,
+          "min": 67.0,
+          "max": 67.7,
+          "mean": 67.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.112,
+          "min": 0.106,
+          "max": 0.115,
+          "mean": 0.111,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.148,
+          "min": 0.148,
+          "max": 0.149,
+          "mean": 0.148,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.4167,
+          "min": 0.4167,
+          "max": 0.4167,
+          "mean": 0.4167,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.0,
+          "min": 2.0,
+          "max": 2.0,
+          "mean": 2.0,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-en-12",
+      "params": {
+        "task": "instruction",
+        "family": "wc-en",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 43
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-en-16",
+      "params": {
+        "task": "instruction",
+        "family": "wc-en",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 43
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 513.7,
+          "min": 513.7,
+          "max": 514.4,
+          "mean": 513.9,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 160.28,
+          "min": 160.14,
+          "max": 160.28,
+          "mean": 160.23,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 97.95,
+          "min": 97.86,
+          "max": 97.95,
+          "mean": 97.92,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 83.7,
+          "min": 78.1,
+          "max": 87.5,
+          "mean": 83.1,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.135,
+          "min": 0.124,
+          "max": 0.157,
+          "mean": 0.139,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.215,
+          "min": 0.206,
+          "max": 0.23,
+          "mean": 0.217,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.4667,
+          "min": 0.4667,
+          "max": 0.4667,
+          "mean": 0.4667,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.636,
+          "min": 1.636,
+          "max": 1.636,
+          "mean": 1.636,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-en-20",
+      "params": {
+        "task": "instruction",
+        "family": "wc-en",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 43
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-zh-10",
+      "params": {
+        "task": "instruction",
+        "family": "wc-zh",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 44
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-zh-15",
+      "params": {
+        "task": "instruction",
+        "family": "wc-zh",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 44
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 519.5,
+          "min": 519.5,
+          "max": 520.1,
+          "mean": 519.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 107.42,
+          "min": 107.42,
+          "max": 107.42,
+          "mean": 107.42,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 107.42,
+          "min": 107.42,
+          "max": 107.42,
+          "mean": 107.42,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 53.3,
+          "min": 51.0,
+          "max": 55.8,
+          "mean": 53.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.137,
+          "min": 0.137,
+          "max": 0.154,
+          "mean": 0.143,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.207,
+          "min": 0.197,
+          "max": 0.216,
+          "mean": 0.207,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean": 1.0,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-wc-zh-20",
+      "params": {
+        "task": "instruction",
+        "family": "wc-zh",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 44
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-kw-in-umbrella",
+      "params": {
+        "task": "instruction",
+        "family": "kw-in",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 36
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 516.5,
+          "min": 515.8,
+          "max": 516.5,
+          "mean": 516.3,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 147.06,
+          "min": 146.9,
+          "max": 147.06,
+          "mean": 147.01,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 94.54,
+          "min": 94.44,
+          "max": 94.54,
+          "mean": 94.51,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 75.5,
+          "min": 74.3,
+          "max": 79.4,
+          "mean": 76.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.116,
+          "min": 0.105,
+          "max": 0.117,
+          "mean": 0.113,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.186,
+          "min": 0.176,
+          "max": 0.188,
+          "mean": 0.183,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.3125,
+          "min": 0.3125,
+          "max": 0.3125,
+          "mean": 0.3125,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.556,
+          "min": 1.556,
+          "max": 1.556,
+          "mean": 1.556,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-kw-in-banana",
+      "params": {
+        "task": "instruction",
+        "family": "kw-in",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 38
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 533.0,
+          "min": 532.2,
+          "max": 533.0,
+          "mean": 532.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 151.71,
+          "min": 151.52,
+          "max": 151.71,
+          "mean": 151.65,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 101.14,
+          "min": 101.01,
+          "max": 101.14,
+          "mean": 101.1,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 71.4,
+          "min": 67.3,
+          "max": 75.0,
+          "mean": 71.2,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.12,
+          "min": 0.113,
+          "max": 0.122,
+          "mean": 0.118,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.168,
+          "min": 0.16,
+          "max": 0.178,
+          "mean": 0.169,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5,
+          "min": 0.5,
+          "max": 0.5,
+          "mean": 0.5,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.5,
+          "min": 1.5,
+          "max": 1.5,
+          "mean": 1.5,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-kw-in-schedule",
+      "params": {
+        "task": "instruction",
+        "family": "kw-in",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 35
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 507.2,
+          "min": 507.2,
+          "max": 508.0,
+          "mean": 507.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 248.57,
+          "min": 248.57,
+          "max": 248.57,
+          "mean": 248.57,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 95.6,
+          "min": 95.6,
+          "max": 95.6,
+          "mean": 95.6,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 97.8,
+          "min": 91.1,
+          "max": 98.7,
+          "mean": 95.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.111,
+          "min": 0.109,
+          "max": 0.113,
+          "mean": 0.111,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.133,
+          "min": 0.132,
+          "max": 0.143,
+          "mean": 0.136,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.8889,
+          "min": 0.8889,
+          "max": 0.8889,
+          "mean": 0.8889,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.6,
+          "min": 2.6,
+          "max": 2.6,
+          "mean": 2.6,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-kw-not-bitter",
+      "params": {
+        "task": "instruction",
+        "family": "kw-not",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 41
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 544.5,
+          "min": 543.8,
+          "max": 544.5,
+          "mean": 544.3,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 151.13,
+          "min": 151.13,
+          "max": 151.13,
+          "mean": 151.13,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 100.76,
+          "min": 100.76,
+          "max": 100.76,
+          "mean": 100.76,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 87.9,
+          "min": 81.3,
+          "max": 88.2,
+          "mean": 85.8,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.109,
+          "min": 0.106,
+          "max": 0.131,
+          "mean": 0.115,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.205,
+          "min": 0.204,
+          "max": 0.221,
+          "mean": 0.21,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.4615,
+          "min": 0.4615,
+          "max": 0.4615,
+          "mean": 0.4615,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.5,
+          "min": 1.5,
+          "max": 1.5,
+          "mean": 1.5,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-kw-not-cold",
+      "params": {
+        "task": "instruction",
+        "family": "kw-not",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 38
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 530.7,
+          "min": 530.7,
+          "max": 531.5,
+          "mean": 531.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 142.02,
+          "min": 142.02,
+          "max": 142.08,
+          "mean": 142.04,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 100.25,
+          "min": 100.25,
+          "max": 100.29,
+          "mean": 100.26,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 106.0,
+          "min": 105.7,
+          "max": 106.1,
+          "mean": 105.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.106,
+          "min": 0.101,
+          "max": 0.112,
+          "mean": 0.106,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.321,
+          "min": 0.32,
+          "max": 0.322,
+          "mean": 0.321,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.3704,
+          "min": 0.3704,
+          "max": 0.3704,
+          "mean": 0.3704,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.417,
+          "min": 1.417,
+          "max": 1.417,
+          "mean": 1.417,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-lang-en",
+      "params": {
+        "task": "instruction",
+        "family": "lang",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 38
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 531.5,
+          "min": 531.5,
+          "max": 531.5,
+          "mean": 531.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 235.99,
+          "min": 235.81,
+          "max": 236.34,
+          "mean": 236.05,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 81.12,
+          "min": 81.06,
+          "max": 81.24,
+          "mean": 81.14,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 146.5,
+          "min": 132.0,
+          "max": 148.1,
+          "mean": 142.2,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.112,
+          "min": 0.101,
+          "max": 0.127,
+          "mean": 0.113,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.218,
+          "min": 0.216,
+          "max": 0.242,
+          "mean": 0.225,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5676,
+          "min": 0.5676,
+          "max": 0.5676,
+          "mean": 0.5676,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.909,
+          "min": 2.909,
+          "max": 2.909,
+          "mean": 2.909,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-lang-zh",
+      "params": {
+        "task": "instruction",
+        "family": "lang",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 37
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 529.3,
+          "min": 528.6,
+          "max": 529.3,
+          "mean": 529.1,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 178.28,
+          "min": 177.99,
+          "max": 178.28,
+          "mean": 178.18,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 97.24,
+          "min": 97.09,
+          "max": 97.24,
+          "mean": 97.19,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 107.5,
+          "min": 101.9,
+          "max": 108.6,
+          "mean": 106.0,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.115,
+          "min": 0.102,
+          "max": 0.131,
+          "mean": 0.116,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.205,
+          "min": 0.203,
+          "max": 0.216,
+          "mean": 0.208,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5556,
+          "min": 0.5556,
+          "max": 0.5556,
+          "mean": 0.5556,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.833,
+          "min": 1.833,
+          "max": 1.833,
+          "mean": 1.833,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-json-1",
+      "params": {
+        "task": "instruction",
+        "family": "json",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 67
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 664.0,
+          "min": 664.0,
+          "max": 664.7,
+          "mean": 664.2,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 404.95,
+          "min": 390.88,
+          "max": 405.41,
+          "mean": 400.41,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 67.49,
+          "min": 65.15,
+          "max": 67.57,
+          "mean": 66.74,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 180.3,
+          "min": 177.9,
+          "max": 181.0,
+          "mean": 179.7,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.133,
+          "min": 0.133,
+          "max": 0.134,
+          "mean": 0.133,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.2,
+          "min": 0.199,
+          "max": 0.202,
+          "mean": 0.2,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.9091,
+          "min": 0.9091,
+          "max": 0.9091,
+          "mean": 0.9091,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 6.0,
+          "min": 6.0,
+          "max": 6.0,
+          "mean": 6.0,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-json-2",
+      "params": {
+        "task": "instruction",
+        "family": "json",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 67
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 660.7,
+          "min": 660.1,
+          "max": 660.7,
+          "mean": 660.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 323.51,
+          "min": 323.04,
+          "max": 323.51,
+          "mean": 323.35,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 71.89,
+          "min": 71.79,
+          "max": 71.89,
+          "mean": 71.86,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 172.3,
+          "min": 170.0,
+          "max": 179.8,
+          "mean": 174.0,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.154,
+          "min": 0.143,
+          "max": 0.158,
+          "mean": 0.152,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.261,
+          "min": 0.25,
+          "max": 0.265,
+          "mean": 0.259,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7447,
+          "min": 0.7447,
+          "max": 0.7447,
+          "mean": 0.7447,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.5,
+          "min": 4.5,
+          "max": 4.5,
+          "mean": 4.5,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-json-3",
+      "params": {
+        "task": "instruction",
+        "family": "json",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 67
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 665.3,
+          "min": 665.3,
+          "max": 665.3,
+          "mean": 665.3,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 421.05,
+          "min": 421.05,
+          "max": 421.05,
+          "mean": 421.05,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 70.18,
+          "min": 70.18,
+          "max": 70.18,
+          "mean": 70.18,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 178.3,
+          "min": 172.8,
+          "max": 181.7,
+          "mean": 177.6,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.147,
+          "min": 0.13,
+          "max": 0.152,
+          "mean": 0.143,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.202,
+          "min": 0.198,
+          "max": 0.208,
+          "mean": 0.203,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.9677,
+          "min": 0.9677,
+          "max": 0.9677,
+          "mean": 0.9677,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 6.0,
+          "min": 6.0,
+          "max": 6.0,
+          "mean": 6.0,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-json-4",
+      "params": {
+        "task": "instruction",
+        "family": "json",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 67
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 664.7,
+          "min": 662.1,
+          "max": 665.3,
+          "mean": 664.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 400.89,
+          "min": 400.44,
+          "max": 401.79,
+          "mean": 401.04,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 66.82,
+          "min": 66.74,
+          "max": 66.96,
+          "mean": 66.84,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 180.1,
+          "min": 178.0,
+          "max": 180.4,
+          "mean": 179.5,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.15,
+          "min": 0.149,
+          "max": 0.152,
+          "mean": 0.15,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.2,
+          "min": 0.2,
+          "max": 0.202,
+          "mean": 0.201,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.8571,
+          "min": 0.8571,
+          "max": 0.8571,
+          "mean": 0.8571,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 6.0,
+          "min": 6.0,
+          "max": 6.0,
+          "mean": 6.0,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-starts-spring",
+      "params": {
+        "task": "instruction",
+        "family": "starts",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 39
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 533.5,
+          "min": 533.5,
+          "max": 533.5,
+          "mean": 533.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 141.73,
+          "min": 141.67,
+          "max": 141.73,
+          "mean": 141.71,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 95.21,
+          "min": 95.17,
+          "max": 95.21,
+          "mean": 95.2,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 129.8,
+          "min": 129.1,
+          "max": 130.1,
+          "mean": 129.7,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.108,
+          "min": 0.102,
+          "max": 0.118,
+          "mean": 0.109,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 1.009,
+          "min": 1.007,
+          "max": 1.015,
+          "mean": 1.01,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.3116,
+          "min": 0.3116,
+          "max": 0.3116,
+          "mean": 0.3116,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.489,
+          "min": 1.489,
+          "max": 1.489,
+          "mean": 1.489,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "instr-starts-ocean",
+      "params": {
+        "task": "instruction",
+        "family": "starts",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 38
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-order-order_id",
+      "params": {
+        "task": "extract",
+        "family": "order",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 111
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 1023.0,
+          "min": 1021.2,
+          "max": 1025.9,
+          "mean": 1023.4,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 263.16,
+          "min": 258.68,
+          "max": 263.55,
+          "mean": 261.8,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 60.15,
+          "min": 59.13,
+          "max": 60.24,
+          "mean": 59.84,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 133.6,
+          "min": 132.8,
+          "max": 133.9,
+          "mean": 133.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.261,
+          "min": 0.259,
+          "max": 0.263,
+          "mean": 0.261,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.262,
+          "min": 0.261,
+          "max": 0.263,
+          "mean": 0.262,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6585,
+          "min": 0.6279,
+          "max": 0.6585,
+          "mean": 0.6483,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.375,
+          "min": 4.375,
+          "max": 4.375,
+          "mean": 4.375,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-order-customer",
+      "params": {
+        "task": "extract",
+        "family": "order",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 109
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 1007.4,
+          "min": 1005.5,
+          "max": 1010.2,
+          "mean": 1007.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 227.05,
+          "min": 226.82,
+          "max": 227.05,
+          "mean": 226.97,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 59.23,
+          "min": 59.17,
+          "max": 59.23,
+          "mean": 59.21,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 98.0,
+          "min": 87.5,
+          "max": 105.2,
+          "mean": 96.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.168,
+          "min": 0.151,
+          "max": 0.262,
+          "mean": 0.194,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.235,
+          "min": 0.219,
+          "max": 0.263,
+          "mean": 0.239,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6071,
+          "min": 0.6071,
+          "max": 0.6071,
+          "mean": 0.6071,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.833,
+          "min": 3.833,
+          "max": 3.833,
+          "mean": 3.833,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-order-date",
+      "params": {
+        "task": "extract",
+        "family": "order",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 109
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 1010.2,
+          "min": 1009.3,
+          "max": 1011.1,
+          "mean": 1010.2,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 264.82,
+          "min": 264.82,
+          "max": 279.67,
+          "mean": 269.77,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 69.36,
+          "min": 68.21,
+          "max": 69.36,
+          "mean": 68.98,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 151.2,
+          "min": 150.0,
+          "max": 153.0,
+          "mean": 151.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.159,
+          "min": 0.15,
+          "max": 0.163,
+          "mean": 0.157,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.278,
+          "min": 0.268,
+          "max": 0.28,
+          "mean": 0.275,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6458,
+          "min": 0.6458,
+          "max": 0.6739,
+          "mean": 0.6552,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.818,
+          "min": 3.818,
+          "max": 4.1,
+          "mean": 3.912,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-order-amount",
+      "params": {
+        "task": "extract",
+        "family": "order",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 110
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 1017.6,
+          "min": 1011.1,
+          "max": 1018.5,
+          "mean": 1015.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 220.85,
+          "min": 218.63,
+          "max": 256.67,
+          "mean": 232.05,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 57.03,
+          "min": 53.0,
+          "max": 61.6,
+          "mean": 57.21,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 108.0,
+          "min": 103.5,
+          "max": 115.0,
+          "mean": 108.8,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.157,
+          "min": 0.157,
+          "max": 0.158,
+          "mean": 0.157,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.222,
+          "min": 0.217,
+          "max": 0.232,
+          "mean": 0.224,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5312,
+          "min": 0.4872,
+          "max": 0.5758,
+          "mean": 0.5314,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.167,
+          "min": 3.833,
+          "max": 4.167,
+          "mean": 4.056,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-inventory-quantity",
+      "params": {
+        "task": "extract",
+        "family": "inventory",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 91
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 857.7,
+          "min": 855.3,
+          "max": 873.2,
+          "mean": 862.1,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 241.1,
+          "min": 241.1,
+          "max": 255.1,
+          "mean": 245.77,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 80.37,
+          "min": 80.37,
+          "max": 102.04,
+          "mean": 87.59,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 92.6,
+          "min": 36.5,
+          "max": 102.8,
+          "mean": 77.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.167,
+          "min": 0.129,
+          "max": 0.195,
+          "mean": 0.164,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.204,
+          "min": 0.137,
+          "max": 0.227,
+          "mean": 0.189,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5833,
+          "min": 0.5833,
+          "max": 1.0,
+          "mean": 0.7222,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.0,
+          "min": 2.5,
+          "max": 3.0,
+          "mean": 2.833,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-inventory-warehouse",
+      "params": {
+        "task": "extract",
+        "family": "inventory",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 94
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 870.8,
+          "min": 856.1,
+          "max": 878.5,
+          "mean": 868.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 217.19,
+          "min": 216.75,
+          "max": 297.79,
+          "mean": 243.91,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 67.24,
+          "min": 54.3,
+          "max": 78.82,
+          "mean": 66.79,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 94.7,
+          "min": 92.1,
+          "max": 205.8,
+          "mean": 130.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.176,
+          "min": 0.17,
+          "max": 0.183,
+          "mean": 0.176,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.253,
+          "min": 0.239,
+          "max": 0.452,
+          "mean": 0.315,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.4865,
+          "min": 0.4828,
+          "max": 0.766,
+          "mean": 0.5784,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.0,
+          "min": 2.75,
+          "max": 4.429,
+          "mean": 3.726,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-inventory-shelf",
+      "params": {
+        "task": "extract",
+        "family": "inventory",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 94
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 881.0,
+          "min": 874.1,
+          "max": 881.0,
+          "mean": 878.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 227.98,
+          "min": 227.98,
+          "max": 262.5,
+          "mean": 239.49,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 51.81,
+          "min": 50.0,
+          "max": 51.81,
+          "mean": 51.21,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 103.6,
+          "min": 102.5,
+          "max": 105.6,
+          "mean": 103.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.152,
+          "min": 0.151,
+          "max": 0.165,
+          "mean": 0.156,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.212,
+          "min": 0.199,
+          "max": 0.215,
+          "mean": 0.209,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5312,
+          "min": 0.5312,
+          "max": 0.7083,
+          "mean": 0.5902,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.4,
+          "min": 4.4,
+          "max": 5.25,
+          "mean": 4.683,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-inventory-item",
+      "params": {
+        "task": "extract",
+        "family": "inventory",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 94
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 874.9,
+          "min": 854.5,
+          "max": 881.0,
+          "mean": 870.1,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 303.5,
+          "min": 260.77,
+          "max": 316.43,
+          "mean": 293.57,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 64.65,
+          "min": 56.69,
+          "max": 65.71,
+          "mean": 62.35,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 221.3,
+          "min": 100.0,
+          "max": 226.9,
+          "mean": 182.7,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.151,
+          "min": 0.149,
+          "max": 0.166,
+          "mean": 0.155,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.41,
+          "min": 0.23,
+          "max": 0.438,
+          "mean": 0.359,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.75,
+          "min": 0.7379,
+          "max": 0.7957,
+          "mean": 0.7612,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.619,
+          "min": 4.6,
+          "max": 4.895,
+          "mean": 4.705,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-schedule-time",
+      "params": {
+        "task": "extract",
+        "family": "schedule",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 102
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 949.7,
+          "min": 946.2,
+          "max": 950.6,
+          "mean": 948.8,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 233.92,
+          "min": 222.84,
+          "max": 234.6,
+          "mean": 230.45,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 87.72,
+          "min": 83.57,
+          "max": 87.98,
+          "mean": 86.42,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 52.6,
+          "min": 51.8,
+          "max": 52.9,
+          "mean": 52.4,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.151,
+          "min": 0.147,
+          "max": 0.152,
+          "mean": 0.15,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.152,
+          "min": 0.151,
+          "max": 0.155,
+          "mean": 0.153,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.625,
+          "min": 0.5556,
+          "max": 0.625,
+          "mean": 0.6019,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.667,
+          "min": 2.667,
+          "max": 2.667,
+          "mean": 2.667,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-schedule-location",
+      "params": {
+        "task": "extract",
+        "family": "schedule",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 102
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 949.7,
+          "min": 948.0,
+          "max": 953.3,
+          "mean": 950.3,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 246.79,
+          "min": 211.37,
+          "max": 268.07,
+          "mean": 242.08,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 58.31,
+          "min": 58.28,
+          "max": 59.23,
+          "mean": 58.61,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 114.1,
+          "min": 103.8,
+          "max": 114.4,
+          "mean": 110.8,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.156,
+          "min": 0.141,
+          "max": 0.173,
+          "mean": 0.157,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.222,
+          "min": 0.219,
+          "max": 0.254,
+          "mean": 0.232,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6552,
+          "min": 0.4884,
+          "max": 0.7826,
+          "mean": 0.6421,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.167,
+          "min": 3.625,
+          "max": 4.6,
+          "mean": 4.131,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-schedule-organizer",
+      "params": {
+        "task": "extract",
+        "family": "schedule",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 102
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 949.7,
+          "min": 948.8,
+          "max": 951.5,
+          "mean": 950.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 186.92,
+          "min": 186.92,
+          "max": 262.1,
+          "mean": 211.98,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 93.46,
+          "min": 70.56,
+          "max": 93.46,
+          "mean": 85.83,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 40.4,
+          "min": 36.3,
+          "max": 114.3,
+          "mean": 63.7,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.149,
+          "min": 0.148,
+          "max": 0.165,
+          "mean": 0.154,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.165,
+          "min": 0.149,
+          "max": 0.227,
+          "mean": 0.18,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5,
+          "min": 0.5,
+          "max": 0.7037,
+          "mean": 0.5679,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.0,
+          "min": 2.0,
+          "max": 3.714,
+          "mean": 2.571,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "extract-schedule-duration",
+      "params": {
+        "task": "extract",
+        "family": "schedule",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 105
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 973.1,
+          "min": 966.9,
+          "max": 974.9,
+          "mean": 971.6,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 255.89,
+          "min": 253.67,
+          "max": 271.12,
+          "mean": 260.23,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 80.11,
+          "min": 52.14,
+          "max": 80.81,
+          "mean": 71.02,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 136.1,
+          "min": 113.4,
+          "max": 143.3,
+          "mean": 130.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.149,
+          "min": 0.141,
+          "max": 0.162,
+          "mean": 0.151,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.265,
+          "min": 0.229,
+          "max": 0.279,
+          "mean": 0.258,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.65,
+          "min": 0.6341,
+          "max": 0.6562,
+          "mean": 0.6468,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.167,
+          "min": 3.167,
+          "max": 5.2,
+          "mean": 3.845,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-linear-1",
+      "params": {
+        "task": "math",
+        "family": "linear",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 61
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 530.9,
+          "min": 530.4,
+          "max": 532.3,
+          "mean": 531.2,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 343.17,
+          "min": 339.11,
+          "max": 349.09,
+          "mean": 343.79,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 63.43,
+          "min": 62.4,
+          "max": 64.45,
+          "mean": 63.43,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 251.7,
+          "min": 249.0,
+          "max": 255.8,
+          "mean": 252.2,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.177,
+          "min": 0.176,
+          "max": 0.177,
+          "mean": 0.177,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.558,
+          "min": 0.517,
+          "max": 0.559,
+          "mean": 0.545,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7793,
+          "min": 0.7748,
+          "max": 0.8217,
+          "mean": 0.7919,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 5.417,
+          "min": 5.346,
+          "max": 5.5,
+          "mean": 5.421,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-linear-2",
+      "params": {
+        "task": "math",
+        "family": "linear",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 61
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 531.4,
+          "min": 527.7,
+          "max": 532.3,
+          "mean": 530.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 296.5,
+          "min": 281.78,
+          "max": 346.55,
+          "mean": 308.28,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 65.54,
+          "min": 64.04,
+          "max": 65.56,
+          "mean": 65.05,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 205.4,
+          "min": 201.4,
+          "max": 249.9,
+          "mean": 218.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.177,
+          "min": 0.169,
+          "max": 0.193,
+          "mean": 0.18,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.444,
+          "min": 0.437,
+          "max": 0.462,
+          "mean": 0.448,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6916,
+          "min": 0.6476,
+          "max": 0.8036,
+          "mean": 0.7143,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.524,
+          "min": 4.4,
+          "max": 5.286,
+          "mean": 4.737,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-linear-3",
+      "params": {
+        "task": "math",
+        "family": "linear",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 61
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 531.4,
+          "min": 531.4,
+          "max": 531.8,
+          "mean": 531.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 341.73,
+          "min": 274.89,
+          "max": 342.62,
+          "mean": 319.75,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 64.14,
+          "min": 59.1,
+          "max": 66.55,
+          "mean": 63.26,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 247.5,
+          "min": 187.4,
+          "max": 256.6,
+          "mean": 230.5,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.171,
+          "min": 0.171,
+          "max": 0.192,
+          "mean": 0.178,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.537,
+          "min": 0.48,
+          "max": 0.542,
+          "mean": 0.52,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7333,
+          "min": 0.6449,
+          "max": 0.7417,
+          "mean": 0.7066,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 5.148,
+          "min": 4.286,
+          "max": 5.783,
+          "mean": 5.072,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-linear-4",
+      "params": {
+        "task": "math",
+        "family": "linear",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 61
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 531.8,
+          "min": 530.9,
+          "max": 532.3,
+          "mean": 531.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 305.05,
+          "min": 291.65,
+          "max": 320.09,
+          "mean": 305.6,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 63.55,
+          "min": 62.88,
+          "max": 63.92,
+          "mean": 63.45,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 213.2,
+          "min": 194.4,
+          "max": 226.3,
+          "mean": 211.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.179,
+          "min": 0.166,
+          "max": 0.198,
+          "mean": 0.181,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.45,
+          "min": 0.376,
+          "max": 0.495,
+          "mean": 0.44,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7037,
+          "min": 0.6951,
+          "max": 0.7317,
+          "mean": 0.7102,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.8,
+          "min": 4.562,
+          "max": 5.091,
+          "mean": 4.818,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-rate-1",
+      "params": {
+        "task": "math",
+        "family": "rate",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 66
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 662.7,
+          "min": 661.3,
+          "max": 662.7,
+          "mean": 662.2,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 329.8,
+          "min": 278.51,
+          "max": 347.99,
+          "mean": 318.77,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 69.22,
+          "min": 66.31,
+          "max": 72.5,
+          "mean": 69.34,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 212.9,
+          "min": 204.4,
+          "max": 215.7,
+          "mean": 211.0,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.167,
+          "min": 0.152,
+          "max": 0.182,
+          "mean": 0.167,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.375,
+          "min": 0.338,
+          "max": 0.411,
+          "mean": 0.375,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7273,
+          "min": 0.6465,
+          "max": 0.8261,
+          "mean": 0.7333,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.765,
+          "min": 4.2,
+          "max": 4.8,
+          "mean": 4.588,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-rate-2",
+      "params": {
+        "task": "math",
+        "family": "rate",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 66
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 664.7,
+          "min": 662.7,
+          "max": 664.7,
+          "mean": 664.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 341.72,
+          "min": 278.42,
+          "max": 366.56,
+          "mean": 328.9,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 70.92,
+          "min": 66.29,
+          "max": 71.52,
+          "mean": 69.58,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 244.5,
+          "min": 204.1,
+          "max": 246.6,
+          "mean": 231.7,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.151,
+          "min": 0.14,
+          "max": 0.156,
+          "mean": 0.149,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.412,
+          "min": 0.333,
+          "max": 0.434,
+          "mean": 0.393,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7925,
+          "min": 0.6465,
+          "max": 0.8462,
+          "mean": 0.7617,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.818,
+          "min": 4.2,
+          "max": 5.125,
+          "mean": 4.714,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-rate-3",
+      "params": {
+        "task": "math",
+        "family": "rate",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 66
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 661.3,
+          "min": 660.7,
+          "max": 664.0,
+          "mean": 662.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 298.45,
+          "min": 292.17,
+          "max": 304.14,
+          "mean": 298.25,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 72.99,
+          "min": 66.23,
+          "max": 73.64,
+          "mean": 70.95,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 208.8,
+          "min": 190.2,
+          "max": 211.0,
+          "mean": 203.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.147,
+          "min": 0.135,
+          "max": 0.163,
+          "mean": 0.148,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.369,
+          "min": 0.355,
+          "max": 0.394,
+          "mean": 0.373,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7073,
+          "min": 0.7073,
+          "max": 0.7125,
+          "mean": 0.709,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.167,
+          "min": 4.053,
+          "max": 4.412,
+          "mean": 4.211,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-rate-4",
+      "params": {
+        "task": "math",
+        "family": "rate",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 66
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 664.0,
+          "min": 663.3,
+          "max": 664.0,
+          "mean": 663.8,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 315.16,
+          "min": 309.68,
+          "max": 340.8,
+          "mean": 321.88,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 72.4,
+          "min": 61.67,
+          "max": 73.12,
+          "mean": 69.06,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 215.1,
+          "min": 209.9,
+          "max": 247.8,
+          "mean": 224.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.152,
+          "min": 0.152,
+          "max": 0.156,
+          "mean": 0.153,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.344,
+          "min": 0.343,
+          "max": 0.424,
+          "mean": 0.37,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7308,
+          "min": 0.7143,
+          "max": 0.7679,
+          "mean": 0.7377,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.353,
+          "min": 4.235,
+          "max": 5.526,
+          "mean": 4.705,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-percent-1",
+      "params": {
+        "task": "math",
+        "family": "percent",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 55
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 540.8,
+          "min": 539.7,
+          "max": 540.8,
+          "mean": 540.4,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 264.12,
+          "min": 256.65,
+          "max": 281.69,
+          "mean": 267.49,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 78.61,
+          "min": 73.26,
+          "max": 80.3,
+          "mean": 77.39,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 210.9,
+          "min": 206.0,
+          "max": 216.9,
+          "mean": 211.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.162,
+          "min": 0.144,
+          "max": 0.168,
+          "mean": 0.158,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.632,
+          "min": 0.417,
+          "max": 0.773,
+          "mean": 0.607,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6588,
+          "min": 0.6188,
+          "max": 0.7045,
+          "mean": 0.6607,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.583,
+          "min": 3.196,
+          "max": 3.605,
+          "mean": 3.461,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-percent-2",
+      "params": {
+        "task": "math",
+        "family": "percent",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 55
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 540.3,
+          "min": 540.3,
+          "max": 540.3,
+          "mean": 540.3,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 271.38,
+          "min": 263.86,
+          "max": 295.31,
+          "mean": 276.85,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 70.44,
+          "min": 68.53,
+          "max": 74.94,
+          "mean": 71.3,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 224.9,
+          "min": 199.1,
+          "max": 226.6,
+          "mean": 216.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.165,
+          "min": 0.147,
+          "max": 0.186,
+          "mean": 0.166,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.497,
+          "min": 0.481,
+          "max": 0.752,
+          "mean": 0.577,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6325,
+          "min": 0.602,
+          "max": 0.7615,
+          "mean": 0.6653,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.96,
+          "min": 3.521,
+          "max": 4.192,
+          "mean": 3.891,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-percent-3",
+      "params": {
+        "task": "math",
+        "family": "percent",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 55
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 540.8,
+          "min": 540.3,
+          "max": 540.8,
+          "mean": 540.6,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 278.78,
+          "min": 258.02,
+          "max": 300.53,
+          "mean": 279.11,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 73.88,
+          "min": 70.23,
+          "max": 79.26,
+          "mean": 74.46,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 219.8,
+          "min": 215.6,
+          "max": 229.1,
+          "mean": 221.5,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.166,
+          "min": 0.159,
+          "max": 0.193,
+          "mean": 0.173,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.608,
+          "min": 0.414,
+          "max": 1.021,
+          "mean": 0.681,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6667,
+          "min": 0.6208,
+          "max": 0.7882,
+          "mean": 0.6919,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.792,
+          "min": 3.493,
+          "max": 3.97,
+          "mean": 3.752,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-percent-4",
+      "params": {
+        "task": "math",
+        "family": "percent",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 55
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 540.0,
+          "min": 539.7,
+          "max": 540.3,
+          "mean": 540.0,
+          "n": 2
+        },
+        "decode_tok_s": {
+          "median": 273.38,
+          "min": 249.17,
+          "max": 297.58,
+          "mean": 273.38,
+          "n": 2
+        },
+        "decode_step_tok_s": {
+          "median": 77.3,
+          "min": 76.12,
+          "max": 78.48,
+          "mean": 77.3,
+          "n": 2
+        },
+        "e2e_tok_s": {
+          "median": 205.8,
+          "min": 204.2,
+          "max": 207.4,
+          "mean": 205.8,
+          "n": 2
+        },
+        "ttft_s": {
+          "median": 0.156,
+          "min": 0.15,
+          "max": 0.162,
+          "mean": 0.156,
+          "n": 2
+        },
+        "client_wall_s": {
+          "median": 0.518,
+          "min": 0.415,
+          "max": 0.622,
+          "mean": 0.518,
+          "n": 2
+        },
+        "draft_accept_rate": {
+          "median": 0.6657,
+          "min": 0.6042,
+          "max": 0.7273,
+          "mean": 0.6657,
+          "n": 2
+        },
+        "mean_accept_len": {
+          "median": 3.542,
+          "min": 3.175,
+          "max": 3.909,
+          "mean": 3.542,
+          "n": 2
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 2
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 2
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 2
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 2
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 2
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 2
+        }
+      },
+      "checks": {
+        "passed": 2,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-stock-1",
+      "params": {
+        "task": "math",
+        "family": "stock",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 76
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 744.4,
+          "min": 743.6,
+          "max": 748.8,
+          "mean": 745.6,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 296.13,
+          "min": 272.36,
+          "max": 312.5,
+          "mean": 293.66,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 68.34,
+          "min": 66.76,
+          "max": 69.11,
+          "mean": 68.07,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 205.5,
+          "min": 202.2,
+          "max": 234.4,
+          "mean": 214.0,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.166,
+          "min": 0.147,
+          "max": 0.167,
+          "mean": 0.16,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.444,
+          "min": 0.443,
+          "max": 0.505,
+          "mean": 0.464,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6306,
+          "min": 0.5461,
+          "max": 0.6807,
+          "mean": 0.6191,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.333,
+          "min": 4.08,
+          "max": 4.522,
+          "mean": 4.312,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-stock-2",
+      "params": {
+        "task": "math",
+        "family": "stock",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 76
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 745.8,
+          "min": 745.8,
+          "max": 745.8,
+          "mean": 745.8,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 300.63,
+          "min": 274.42,
+          "max": 310.85,
+          "mean": 295.3,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 66.07,
+          "min": 63.12,
+          "max": 69.44,
+          "mean": 66.21,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 218.9,
+          "min": 201.8,
+          "max": 227.4,
+          "mean": 216.0,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.144,
+          "min": 0.138,
+          "max": 0.175,
+          "mean": 0.152,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.416,
+          "min": 0.413,
+          "max": 0.495,
+          "mean": 0.441,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6174,
+          "min": 0.6016,
+          "max": 0.6822,
+          "mean": 0.6337,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.476,
+          "min": 4.348,
+          "max": 4.55,
+          "mean": 4.458,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-stock-3",
+      "params": {
+        "task": "math",
+        "family": "stock",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 76
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 745.8,
+          "min": 744.4,
+          "max": 746.6,
+          "mean": 745.6,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 308.77,
+          "min": 287.13,
+          "max": 322.35,
+          "mean": 306.08,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 69.02,
+          "min": 67.3,
+          "max": 70.31,
+          "mean": 68.88,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 218.0,
+          "min": 212.6,
+          "max": 221.9,
+          "mean": 217.5,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.158,
+          "min": 0.155,
+          "max": 0.17,
+          "mean": 0.161,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.463,
+          "min": 0.41,
+          "max": 0.489,
+          "mean": 0.454,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6857,
+          "min": 0.6172,
+          "max": 0.6964,
+          "mean": 0.6664,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.391,
+          "min": 4.16,
+          "max": 4.789,
+          "mean": 4.447,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "math-stock-4",
+      "params": {
+        "task": "math",
+        "family": "stock",
+        "npredict": 256,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "input_tokens": 76
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 746.6,
+          "min": 735.0,
+          "max": 746.6,
+          "mean": 742.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 285.87,
+          "min": 268.11,
+          "max": 300.09,
+          "mean": 284.69,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 69.61,
+          "min": 66.69,
+          "max": 70.07,
+          "mean": 68.79,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 212.1,
+          "min": 200.1,
+          "max": 224.3,
+          "mean": 212.2,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 0.16,
+          "min": 0.135,
+          "max": 0.163,
+          "mean": 0.153,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 0.481,
+          "min": 0.441,
+          "max": 0.52,
+          "mean": 0.481,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.621,
+          "min": 0.5662,
+          "max": 0.626,
+          "mean": 0.6044,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.08,
+          "min": 3.852,
+          "max": 4.5,
+          "mean": 4.144,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-detail-8k",
+      "params": {
+        "task": "longctx",
+        "family": "detail",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "8k",
+        "input_tokens": 8192
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6215.9,
+          "min": 6210.3,
+          "max": 6218.8,
+          "mean": 6215.0,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 213.78,
+          "min": 201.01,
+          "max": 224.36,
+          "mean": 213.05,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 83.14,
+          "min": 78.97,
+          "max": 85.47,
+          "mean": 82.53,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 18.6,
+          "min": 14.6,
+          "max": 23.6,
+          "mean": 18.9,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 1.36,
+          "min": 1.349,
+          "max": 1.374,
+          "mean": 1.361,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 1.506,
+          "min": 1.435,
+          "max": 1.523,
+          "mean": 1.488,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6286,
+          "min": 0.5,
+          "max": 0.6842,
+          "mean": 0.6043,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.571,
+          "min": 2.545,
+          "max": 2.625,
+          "mean": 2.58,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-detail-32k",
+      "params": {
+        "task": "longctx",
+        "family": "detail",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "32k",
+        "input_tokens": 24574
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6496.8,
+          "min": 6486.3,
+          "max": 6499.3,
+          "mean": 6494.1,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 212.24,
+          "min": 206.49,
+          "max": 256.27,
+          "mean": 225.0,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 78.66,
+          "min": 76.34,
+          "max": 78.97,
+          "mean": 77.99,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 10.7,
+          "min": 5.4,
+          "max": 11.7,
+          "mean": 9.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 3.828,
+          "min": 3.827,
+          "max": 3.835,
+          "mean": 3.83,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 4.003,
+          "min": 3.921,
+          "max": 4.027,
+          "mean": 3.984,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5625,
+          "min": 0.52,
+          "max": 0.7021,
+          "mean": 0.5949,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 2.688,
+          "min": 2.625,
+          "max": 3.357,
+          "mean": 2.89,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-multihop-8k",
+      "params": {
+        "task": "longctx",
+        "family": "multihop",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "8k",
+        "input_tokens": 8192
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6196.7,
+          "min": 6189.2,
+          "max": 6198.1,
+          "mean": 6194.7,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 292.07,
+          "min": 185.76,
+          "max": 322.83,
+          "mean": 266.89,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 73.02,
+          "min": 69.54,
+          "max": 92.88,
+          "mean": 78.48,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 28.2,
+          "min": 4.4,
+          "max": 52.4,
+          "mean": 28.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 1.35,
+          "min": 1.35,
+          "max": 1.35,
+          "mean": 1.35,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 1.488,
+          "min": 1.375,
+          "max": 1.603,
+          "mean": 1.489,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.7111,
+          "min": 0.6,
+          "max": 0.8784,
+          "mean": 0.7298,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 4.2,
+          "min": 2.0,
+          "max": 4.421,
+          "mean": 3.54,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-multihop-32k",
+      "params": {
+        "task": "longctx",
+        "family": "multihop",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "32k",
+        "input_tokens": 24574
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6471.3,
+          "min": 6469.2,
+          "max": 6477.9,
+          "mean": 6472.8,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 234.4,
+          "min": 153.37,
+          "max": 316.03,
+          "mean": 234.6,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 71.48,
+          "min": 68.94,
+          "max": 92.02,
+          "mean": 77.48,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 16.4,
+          "min": 1.3,
+          "max": 20.2,
+          "mean": 12.6,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 3.86,
+          "min": 3.842,
+          "max": 3.901,
+          "mean": 3.868,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 4.144,
+          "min": 3.869,
+          "max": 4.16,
+          "mean": 4.058,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.6575,
+          "min": 0.4,
+          "max": 0.8667,
+          "mean": 0.6414,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 3.4,
+          "min": 1.667,
+          "max": 4.421,
+          "mean": 3.163,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.2,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.2,
+          "min": 26.2,
+          "max": 26.2,
+          "mean": 26.2,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-contradiction-8k",
+      "params": {
+        "task": "longctx",
+        "family": "contradiction",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "8k",
+        "input_tokens": 8192
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-contradiction-32k",
+      "params": {
+        "task": "longctx",
+        "family": "contradiction",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "32k",
+        "input_tokens": 24574
+      },
+      "stats": {},
+      "checks": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-attribute-8k",
+      "params": {
+        "task": "longctx",
+        "family": "attribute",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "8k",
+        "input_tokens": 8192
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6176.1,
+          "min": 6171.5,
+          "max": 6178.0,
+          "mean": 6175.2,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 139.66,
+          "min": 113.12,
+          "max": 153.85,
+          "mean": 135.54,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 90.5,
+          "min": 83.8,
+          "max": 92.31,
+          "mean": 88.87,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 3.6,
+          "min": 3.6,
+          "max": 3.6,
+          "mean": 3.6,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 1.355,
+          "min": 1.355,
+          "max": 1.356,
+          "mean": 1.355,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 1.383,
+          "min": 1.38,
+          "max": 1.392,
+          "mean": 1.385,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.25,
+          "min": 0.1429,
+          "max": 0.4,
+          "mean": 0.2643,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.667,
+          "min": 1.25,
+          "max": 1.667,
+          "mean": 1.528,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.19,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    {
+      "case": "longctx-attribute-32k",
+      "params": {
+        "task": "longctx",
+        "family": "attribute",
+        "npredict": 128,
+        "repeats": 3,
+        "streams": 1,
+        "data_version": "1.0.0",
+        "tier": "32k",
+        "input_tokens": 24574
+      },
+      "stats": {
+        "prefill_tok_s": {
+          "median": 6443.9,
+          "min": 6443.9,
+          "max": 6451.7,
+          "mean": 6446.5,
+          "n": 3
+        },
+        "decode_tok_s": {
+          "median": 158.23,
+          "min": 118.2,
+          "max": 163.93,
+          "mean": 146.79,
+          "n": 3
+        },
+        "decode_step_tok_s": {
+          "median": 94.94,
+          "min": 94.56,
+          "max": 98.36,
+          "mean": 95.95,
+          "n": 3
+        },
+        "e2e_tok_s": {
+          "median": 1.3,
+          "min": 1.3,
+          "max": 1.3,
+          "mean": 1.3,
+          "n": 3
+        },
+        "ttft_s": {
+          "median": 3.869,
+          "min": 3.86,
+          "max": 3.884,
+          "mean": 3.871,
+          "n": 3
+        },
+        "client_wall_s": {
+          "median": 3.894,
+          "min": 3.883,
+          "max": 3.918,
+          "mean": 3.898,
+          "n": 3
+        },
+        "draft_accept_rate": {
+          "median": 0.5,
+          "min": 0.2,
+          "max": 0.6667,
+          "mean": 0.4556,
+          "n": 3
+        },
+        "mean_accept_len": {
+          "median": 1.667,
+          "min": 1.25,
+          "max": 1.667,
+          "mean": 1.528,
+          "n": 3
+        },
+        "vram_peak_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_total_gib": {
+          "median": 47.98,
+          "min": 47.98,
+          "max": 47.98,
+          "mean": 47.98,
+          "n": 3
+        },
+        "mem_avail_min_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "vram_before_gib": {
+          "median": 23.8,
+          "min": 23.8,
+          "max": 23.8,
+          "mean": 23.8,
+          "n": 3
+        },
+        "vram_peak_delta_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        },
+        "mem_avail_before_gib": {
+          "median": 26.19,
+          "min": 26.19,
+          "max": 26.2,
+          "mean": 26.19,
+          "n": 3
+        },
+        "mem_avail_drop_gib": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 3
+        }
+      },
+      "checks": {
+        "passed": 3,
+        "total": 3
+      }
+    }
+  ],
+  "checks": {
+    "passed": false,
+    "failed": [
+      "instr-wc-en-12/r0",
+      "instr-wc-en-12/r1",
+      "instr-wc-en-12/r2",
+      "instr-wc-en-20/r0",
+      "instr-wc-en-20/r1",
+      "instr-wc-en-20/r2",
+      "instr-wc-zh-10/r0",
+      "instr-wc-zh-10/r1",
+      "instr-wc-zh-10/r2",
+      "instr-wc-zh-20/r0",
+      "instr-wc-zh-20/r1",
+      "instr-wc-zh-20/r2",
+      "instr-starts-ocean/r0",
+      "instr-starts-ocean/r1",
+      "instr-starts-ocean/r2",
+      "math-percent-4/r1",
+      "longctx-contradiction-8k/r0",
+      "longctx-contradiction-8k/r1",
+      "longctx-contradiction-8k/r2",
+      "longctx-contradiction-32k/r0",
+      "longctx-contradiction-32k/r1",
+      "longctx-contradiction-32k/r2"
+    ]
+  },
+  "reference": "Self-authored deterministic quality task bank (SPEC section 6.7 / eval/QUALITY-DESIGN.md; no external dataset, no LLM judge); data version 1.0.0"
+}

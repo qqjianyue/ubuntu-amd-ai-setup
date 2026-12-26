@@ -1,0 +1,85 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-strata-rdna3/20261225-2002-s-conformance",
+    "suite": "conformance",
+    "category": "conformance",
+    "tag": "s-conformance",
+    "started_at": "2026-12-25T20:02:31+08:00",
+    "duration_s": 4.73,
+    "engine": {
+      "id": "engine-strata-rdna3",
+      "adapter": "strata",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-strata-rdna3/config/eval.json",
+      "max_context": 131072,
+      "engine_conf": "engine-strata-rdna3/config/strata.conf",
+      "quant": "UD-Q4_K_M",
+      "kv_dtype": "int8"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_conformance",
+      "verified": false
+    },
+    "warmup": false,
+    "metric_source": {}
+  },
+  "cases": [
+    {
+      "case": "conformance",
+      "params": {
+        "checks": [
+          "large_payload_multiturn"
+        ],
+        "not_applicable": {
+          "tool_schema_large": "Strata 未启用 OpenAI 自动工具调用/工具解析器，tools + tool_choice=auto 契约不适用",
+          "tool_call_parse": "同上：不提供 OpenAI tool_calls 解析契约",
+          "reasoning_effort_compat": "无 vLLM reasoning_effort 词汇兼容层（补丁 0004 仅用于 vLLM），OpenAI 客户端词汇兼容契约不适用",
+          "reasoning_content_split": "未启用 reasoning parser 的 content/reasoning_content 字段拆分契约；所有标准套件统一 enable_thinking=false",
+          "reasoning_stream_order": "同上：无 reasoning parser 的 SSE 思考/正文边界顺序契约",
+          "multimodal_image": "当前 profile 未加载 mmproj / 视觉塔，图片输入契约不适用",
+          "multimodal_video": "同上：无视觉塔且未提供 MP4 data URL 样片",
+          "multimodal_unsupported": "多模态附件声明边界按 MiniMax Code 对 vLLM 的实测口径（engine-vllm-rocm/README.md §3.1），Strata 未纳入该客户端声明"
+        },
+        "params": {
+          "tool_count": 31,
+          "tool_desc_chars": 220,
+          "system_prompt_lines": 1200,
+          "reasoning_effort_accepted": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "reasoning_effort_rejected": [],
+          "reasoning_max_tokens": 256,
+          "large_payload_rounds": 6,
+          "large_payload_chars_per_round": 30000,
+          "large_payload_max_tokens": [
+            8192
+          ],
+          "large_payload_include_tools": false
+        }
+      },
+      "stats": {},
+      "checks": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  },
+  "reference": "eval/SPEC.md §6.6（接口契约 conformance：仅 pass/fail，不进性能套件，不做跨引擎排名）"
+}

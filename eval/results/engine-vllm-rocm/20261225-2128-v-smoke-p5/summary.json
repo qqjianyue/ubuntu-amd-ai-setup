@@ -1,0 +1,68 @@
+{
+  "schema": "llm-eval/v1",
+  "run": {
+    "id": "engine-vllm-rocm/20261225-2128-v-smoke-p5",
+    "suite": "smoke",
+    "tag": "v-smoke-p5",
+    "started_at": "2026-12-25T21:28:07+08:00",
+    "duration_s": 0.844,
+    "engine": {
+      "id": "engine-vllm-rocm",
+      "adapter": "vllm",
+      "model": "qwen4-35b-a3b",
+      "config_ref": "engine-vllm-rocm/config/eval.json",
+      "max_context": 307200,
+      "engine_conf": "engine-vllm-rocm/config/engine-vllm-rocm.conf",
+      "quant": "AWQ-W4A16",
+      "kv_dtype": "bf16",
+      "speculative": "mtp-2",
+      "profile": "bf16-300k-mtp2"
+    },
+    "env": {
+      "host": "u3950x",
+      "notes": "harness executed locally over HTTP API; VRAM/RAM sampled on target host"
+    }
+  },
+  "protocol": {
+    "prompt_mode": "none",
+    "no_cache": {
+      "method": "not_applicable_smoke",
+      "verified": false
+    },
+    "temperature": 0,
+    "seed": 42,
+    "warmup": false,
+    "metric_source": {
+      "ttft_s": "client",
+      "client_wall_s": "client"
+    }
+  },
+  "cases": [
+    {
+      "case": "smoke",
+      "params": {
+        "checks": [
+          "health",
+          "auth",
+          "models",
+          "chat",
+          "chat_stream",
+          "health_generate",
+          "version",
+          "tokenize_roundtrip",
+          "metrics",
+          "deployment_probe"
+        ]
+      },
+      "stats": {},
+      "checks": {
+        "passed": 10,
+        "total": 10
+      }
+    }
+  ],
+  "checks": {
+    "passed": true,
+    "failed": []
+  }
+}
