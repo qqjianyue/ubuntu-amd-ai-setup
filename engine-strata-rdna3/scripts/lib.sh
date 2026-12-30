@@ -30,6 +30,10 @@ else
 fi
 SSH_TARGET="${SSH_TARGET:-ubuntu}"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=60)
+# 本地 repo 覆盖：环境变量优先于 config/strata.conf 里的 strata_local_repo / strata_local_ref。
+# 在 source lib.sh 时记下，load_conf 里追加到 CONF_EXPORTS 末尾把配置值覆盖掉。
+INPUT_STRATA_LOCAL_REPO="${STRATA_LOCAL_REPO:-}"
+INPUT_STRATA_LOCAL_REF="${STRATA_LOCAL_REF:-}"
 
 log() { printf '[%s] %s\n' "${0##*/}" "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -104,6 +108,13 @@ load_conf() {
     [[ "$k" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] || continue
     out+="export ${k^^}=$(shquote "$value")"$'\n'
   done < "$LLM_CONF"
+  # 环境变量 STRATA_LOCAL_REPO / STRATA_LOCAL_REF 覆盖配置文件里的同名键（追加在后面，eval 时生效）
+  if [ -n "$INPUT_STRATA_LOCAL_REPO" ]; then
+    out+="export STRATA_LOCAL_REPO=$(shquote "$INPUT_STRATA_LOCAL_REPO")"$'\n'
+  fi
+  if [ -n "$INPUT_STRATA_LOCAL_REF" ]; then
+    out+="export STRATA_LOCAL_REF=$(shquote "$INPUT_STRATA_LOCAL_REF")"$'\n'
+  fi
   CONF_EXPORTS="$out"
 }
 

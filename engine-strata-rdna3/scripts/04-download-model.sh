@@ -15,11 +15,17 @@ eval_conf
 
 ssh_ok || die "ssh $SSH_TARGET 不可达"
 
+# 视觉投影器条目（旧 profile 没有 vision_mmproj 键时跳过）
+VISION_MMPROJ_ENTRY=""
+if [ -n "${VISION_MMPROJ:-}" ]; then
+  VISION_MMPROJ_ENTRY="model/$VISION_MMPROJ|${VISION_MMPROJ_REPO:-}|$VISION_MMPROJ|${VISION_MMPROJ_SHA256:-}|${VISION_MMPROJ_SIZE:-}|Qwen4 vision projector (mmproj Q8_0)"
+fi
+
 log 'step 1/2: upload local pre-seeded downloads if any (idempotent)'
 bash "$LIB_DIR/upload-downloads.sh" || die "upload-downloads.sh failed"
 
 log 'step 2/2: verify on remote and fetch anything missing from hf-mirror'
-remote_exec <<'REMOTE'
+remote_exec_extra "VISION_MMPROJ_ENTRY=$(shquote "$VISION_MMPROJ_ENTRY")" <<'REMOTE'
 DL="$(rp "$DOWNLOADS_DIR")"
 mkdir -p "$DL/model" "$DL/dflash2"
 
@@ -75,6 +81,7 @@ FILES=(
   "dflash2/$DFLASH_MODEL|$DFLASH_REPO|$DFLASH_MODEL|$DFLASH_MODEL_SHA256|790326352|DFlash2 model.safetensors"
   "dflash2/$DFLASH_CONFIG|$DFLASH_REPO|$DFLASH_CONFIG||$DFLASH_CONFIG_SIZE|DFlash2 config.json"
 )
+[ -n "${VISION_MMPROJ_ENTRY:-}" ] && FILES+=("$VISION_MMPROJ_ENTRY")
 
 for e in "${FILES[@]}"; do
   IFS='|' read -r rel repo path sha size label <<< "$e"

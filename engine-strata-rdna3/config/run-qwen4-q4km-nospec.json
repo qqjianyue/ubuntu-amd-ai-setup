@@ -1,5 +1,5 @@
 {
- "_note": "Qwen4-35B-A3B UD-Q4_K_M 无投机基线 (复现 440257: 无 --draft/--mtp，显式 --spec 2 走 prompt-lookup). 除 user_args 与 drafting/dflash2 外与 dflash2 模板一致；--mtp-draft-vocab 在无草稿时被引擎忽略。",
+ "_note": "Qwen4-35B-A3B UD-Q4_K_M 无投机基线 (复现 440257: 无 --draft/--mtp，显式 --spec 2 走 prompt-lookup). 除 user_args 与 drafting/dflash2 外与 dflash2 模板一致；--mtp-draft-vocab 在无草稿时被引擎忽略。由 06-install-service.sh 渲染，勿手改生成文件。",
  "exe": "@EXE@",
  "cwd": "@MODEL@",
  "args": [
@@ -28,12 +28,8 @@
   "@VRAM_RESERVE_MIB@",
   "--conversation-cache-mib",
   "@CONV_CACHE_MIB@",
-  "--conversation-cache-slots",
-  "@CONV_CACHE_SLOTS@",
-  "--prompt-cache",
-  "@PROMPT_CACHE@",
   "--mtp-draft-vocab",
-  "@MODEL@/dflash2-pack/draft_vocab_full.bin"
+  "@MODEL@/dflash2-pack/draft_vocab_full.bin"@EXTRA_ARGS@
  ],
  "gpu": [
   0
@@ -42,7 +38,7 @@
  "env": {
   "STRATA_HIP_WMMA": "1",
   "STRATA_SELECT_WMMA": "1",
-  "STRATA_NO_ARENA_THP": "1"
+  "STRATA_NO_ARENA_THP": "1"@EXTRA_ENV@
  },
  "lib_dirs": [
   "@ROCM@/lib",
@@ -55,5 +51,6 @@
  "user_args": [
   "--spec",
   "2"
- ]
+ ],
+ "log": "@LOG_FILE@"@VISION_FIELD@
 }

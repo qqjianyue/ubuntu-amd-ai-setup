@@ -60,6 +60,9 @@ ENTRIES=(
   "src/$LLAMA_SRC_TAR|||0|llama.cpp source tarball"
   "src/$ROCWMMA_SRC_TAR|||0|rocWMMA source tarball"
 )
+if [ -n "${VISION_MMPROJ:-}" ]; then
+  ENTRIES+=("model/$VISION_MMPROJ|${VISION_MMPROJ_SHA256:-}|${VISION_MMPROJ_SIZE:-}|1|Qwen4 vision projector (mmproj Q8_0)")
+fi
 
 up=0; skip=0; miss_req=0; miss_opt=0
 for e in "${ENTRIES[@]}"; do

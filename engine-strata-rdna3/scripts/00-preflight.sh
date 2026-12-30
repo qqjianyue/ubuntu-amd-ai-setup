@@ -30,6 +30,9 @@ CHECK_ENTRIES=(
   "src/$LLAMA_SRC_TAR|0|$LLAMA_TARBALL_URL|llama.cpp source tarball"
   "src/$ROCWMMA_SRC_TAR|0|$ROCWMMA_TARBALL_URL|rocWMMA source tarball"
 )
+if [ -n "${VISION_MMPROJ:-}" ]; then
+  CHECK_ENTRIES+=("model/$VISION_MMPROJ|1|$HF_ENDPOINT/${VISION_MMPROJ_REPO:-ggml-org/Qwen4-35B-A3B-GGUF}/resolve/main/$VISION_MMPROJ|Qwen4 vision projector (mmproj Q8_0)")
+fi
 n_ws=0; n_bk=0; n_miss=0
 for e in "${CHECK_ENTRIES[@]}"; do
   IFS='|' read -r rel req url label <<< "$e"

@@ -1,8 +1,10 @@
 # Strata-rdna3 服务部署与单流基准（Qwen4-35B-A3B UD-Q4_K_M + DFlash2，W7900D / gfx1100）
 
 本目录是一套**独立**的部署与测试脚本，复现 [ModelScope 440257](https://www.modelscope.cn/posts/440257)
-在单卡 W7900D/7900XTX 上运行 Strata-rdna3（[nicejunjie/Strata-rdna3](https://github.com/nicejunjie/Strata-rdna3) fork @ `47f448fa`）的
+在单卡 W7900D/7900XTX 上运行 Strata-rdna3（[nicejunjie/Strata-rdna3](https://github.com/nicejunjie/Strata-rdna3) fork；2026-12-30 起默认源码为 `main` `4d3b7d1a`，也可直接用本机 git repo 部署）的
 Qwen4-35B-A3B UD-Q4_K_M 服务（无投机 / DFlash2 两套 profile），并测量单流 prefill 与 token generation。
+2026-12-29 起默认配置合并自 `engine-strata-rdna3-latest`：**4 slot × 512K + 会话缓存 + 图片输入**
+（`config/profiles/prod-dflash2-4slot-512k.conf`，见下文「4 slot × 512K + 图片输入」）。
 
 ## 边界（重要）
 
@@ -17,14 +19,27 @@ Qwen4-35B-A3B UD-Q4_K_M 服务（无投机 / DFlash2 两套 profile），并测�
 
 ## 特别注意事项（必读）
 
-- **并发/流/单 slot 限制**：GitHub 上游 [nicejunjie/Strata-rdna3](https://github.com/nicejunjie/Strata-rdna3) 原作者声明，截至 **2026-12-23**，
-  当前工程暂时只支持**单线程、单流、单 slot**；多流、并行请求、多 slot 的支持仍未落地，不在本方案支持范围，
-  本方案不要考虑多流或多 slot 部署。也应保持串行调用：原作者说明为
-  “**Qwen4 serves one stream at a time.** Support for several streams at once (parallel requests) is work in progress
-  and may take some time. Until then, requests are answered one after another.”
+- **并发/流/单 slot 限制（2026-12-27 更新）**：上游 [nicejunjie/Strata-rdna3](https://github.com/nicejunjie/Strata-rdna3) 的
+  `main`（`f76a0980`，2026-12-26）**已经支持并发**：两卡 Qwen4 UD-Q4_K_M / UD-IQ4_XS 最多 16 个并发请求
+  （每个最多 256K token），并发回复与单发回复**逐字节一致**，并有可复现的并发测试套件
+  （`benchmarks/strata_benchmarks/concurrency.py`，含 `same_as_alone` 一致性断言）。
+  **但上游明确只调优了两卡**：`docs/rdna3/SUPPORTED.md` 写“Concurrency is tuned for two cards …; it is not tuned yet for
+  the other files; there, use one request at a time.”；上游 WIP 表里仍有“一卡长会话更稳(#48)”“并发 + 每请求 256K 以上(#49)”。
+  本方案是**单卡**（`gpu: [0]`）+ DFlash2 草稿 + 会话缓存，落在上游已验证口径之外；
+  2026-12-27 之前的单流 profile（`prod-dflash2-132k-*` 等）仍按单流部署。
+  **2026-12-29 起默认配置改为 4 slot × 512K + vision**（合并自昨天在 `engine-strata-rdna3-latest` 上跑通的配置：
+  `--batch 4 --batch-context 524288 --max-context 524288 --vision` + 共享 KV 池 + 会话 SSD 溢出；
+  见 `config/profiles/prod-dflash2-4slot-512k.conf`）。按上游说明并发 slot 没有投机解码
+  （`--draft dflash2` 只服务独占请求，slot 要投机得改用 MTP 层 `--mtp` + `--batch-mtp`），
+  单卡 4 slot 属于上游未调优区间，长会话/并发稳定性以实测为准。
+  完整证据与实测口径见 [`UPSTREAM-UPGRADE-ASSESSMENT.md`](UPSTREAM-UPGRADE-ASSESSMENT.md)。
 - **会话缓存可能触发显存越界读**：已定位到一类引擎段错误，故障发生在会话 K/V 快照保存路径，
   从越过显存窗口末端的地址复制 4 MiB；截至 2026-12-21 的多份 core 签名一致，
   只在 `conversation_cache_mib>0` 的 256K 配置复现（256K + 8192 MiB），128K 的无缓存配置未复现。
+  **上游已在 `cdd3b97a`（2026-12-18，fork #35/#36）修掉同一签名的崩溃**——"SIGSEGV in conversation_kv_save
+  (hipMemcpyAsync)"，成因是 K/V 池被裁剪后才 park，修法是先 park 再切换；
+  旧的 `47f448fa` pin 不含这个修复，2026-12-30 起源码切到 `4d3b7d1a`（已包含该修复）
+  （详见 [`UPSTREAM-UPGRADE-ASSESSMENT.md`](UPSTREAM-UPGRADE-ASSESSMENT.md) §0.2）。
   **2026-12-26 起评测/生产默认改为开缓存**（`prod-dflash2-132k-cache8g.conf`：132K +
   `conversation_cache_mib=8192`、`conversation_cache_slots=2`、`prompt_cache=6`；当日先落过 16 GiB 的
   `prod-dflash2-132k-cache16g.conf`，为给主机内存让出 8 GiB 已降为 8 GiB，16g 保留作历史口径），
@@ -40,12 +55,15 @@ Qwen4-35B-A3B UD-Q4_K_M 服务（无投机 / DFlash2 两套 profile），并测�
 ```
 engine-strata-rdna3/
 ├── README.md / BASELINE.md / CRASH-2026-12-21.md   # CRASH=2026-12-21 段错误取证（core dump 分析）
+│                                                  # UPSTREAM-UPGRADE-ASSESSMENT.md = 上游升级兼容性 + 并发能力核实（2026-12-27）
 ├── config/
 │   ├── strata.conf                       # 默认共享配置入口（全部非私密参数）
 │   ├── eval.json                         # 评测能力配置（套件可做/不可做+原因+参数；口径见 eval/SPEC.md）
 │   ├── profiles/
-│   │   ├── prod-dflash2-128k.conf        # 使用目标=生产（吞吐优先，DFlash2 投机，128K，无缓存）
-│   │   ├── prod-dflash2-256k.conf        # 使用目标=256K 长上下文生产（DFlash2，缓存开，1 slot）
+│   │   ├── prod-dflash2-4slot-512k.conf  # 2026-12-29 起生产默认：4 slot × 512K + 会话缓存 + 图片输入（vision CPU）
+│   │   ├── prod-dflash2-128k.conf        # 历史：生产（吞吐优先，DFlash2 投机，128K，无缓存）
+│   │   ├── prod-dflash2-132k-cache8g.conf / prod-dflash2-132k-cache16g.conf  # 历史：132K + 缓存
+│   │   ├── prod-dflash2-256k.conf        # 历史：256K 长上下文生产（DFlash2，缓存开，1 slot）
 │   │   └── baseline-nospec-128k.conf     # 使用目标=无投机基线对照（128K）
 │   ├── run-qwen4-q4km-dflash2.json       # 运行配置模板（06 渲染到远端 ~/ubuntu-amd-ai-setup/engine-strata-rdna3/run/）
 │   └── run-qwen4-q4km-nospec.json
@@ -57,7 +75,7 @@ engine-strata-rdna3/
 │   ├── start.sh / stop.sh / status.sh    # 服务管理（dflash2 | nospec）
 │   ├── core-dump.sh / analyze-core.py    # core dump 取证（status/collect/gc/analyze，不依赖 gdb）
 │   ├── bench-stream.sh / bench-stream.py # 单流基准（HTTP 客户端，在远端 .venv 里跑）
-│   ├── gen_profile.py / gen_draft_vocab.py  # 两个引擎侧二进制小工具（05 自动上传调用）
+│   ├── gen_profile.py / gen_draft_vocab.py / gen_vision_vocab.py  # 引擎侧二进制/元数据小工具（05 自动上传调用）
 │   ├── test-tools.py / test-bench-stream.py / test-all.sh  # 本地单测（不连远端）
 ├── data/                                 # 本机预下载文件（模型 + 源码 tarball 同居，2026-12-26 起单层）
 ├── src/                                  # 可选：若启用"源码单独一层"才需要；当前不存在
@@ -66,7 +84,8 @@ engine-strata-rdna3/
 
 ## 预先下载清单（迅雷等）
 
-7 个文件，合计约 34.7 GB。**当前状态：7/7 可用**（2026-12-26 核对：4 个模型文件 + 3 个 `*.sha256ok` 标记
+模型/草稿/源码 tarball 共 7 个文件（2026-12-26 口径，合计约 34.7 GB），2026-12-29 起另加视觉投影器
+`mmproj-Qwen4-35B-A3B-Q8_0.gguf`（614 MB，见上表最后一行）。**2026-12-26 核对：7/7 可用**（4 个模型文件 + 3 个 `*.sha256ok` 标记
 在备份盘 `<备份根>/engine-strata-rdna3/data/`（备份根见仓库根 `config/data-backup.local.conf`），`config.json` 在工作区 `data/` 也有一份且 2072 B；
 源码 tarball 中 `Strata-rdna3`、`llama.cpp` 也在备份盘 `.../engine-strata-rdna3/data/`
 （备份盘的 `src/` 已于 2026-12-26 并入 `data/`，工作区 `src/` 也不存在），`rocWMMA` 在工作区 `data/`、
@@ -85,12 +104,16 @@ engine-strata-rdna3/
 | `Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf` | `data/` 或 `downloads/model/` | 11520258240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` | `https://hf-mirror.com/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf` |
 | `model.safetensors`（DFlash2 草稿） | `data/` 或 `downloads/dflash2/` | 790326352 | `50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d` | `https://hf-mirror.com/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/main/model.safetensors` |
 | `config.json`（DFlash2 配置） | `data/` 或 `downloads/dflash2/` | 2072 | （按大小校验） | `https://hf-mirror.com/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/main/config.json` |
-| `Strata-rdna3-47f448fa.tar.gz` | `src/` 或 `downloads/src/` | 37041117 | — | `https://codeload.github.com/nicejunjie/Strata-rdna3/tar.gz/47f448fa` |
+| `Strata-rdna3-4d3b7d1a.tar.gz`（tarball 兜底；本地 repo 模式不需要） | `src/` 或 `downloads/src/` | — | — | `https://codeload.github.com/nicejunjie/Strata-rdna3/tar.gz/4d3b7d1a` |
 | `llama.cpp-3cf03257f219afbe7334045ff7c6a06ac68c627d.tar.gz` | `src/` 或 `downloads/src/` | 37513049 | — | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` |
 | `rocWMMA-1ab208f49945c38626b79e3f0c284d65ac44a781.tar.gz` | `src/` 或 `downloads/src/`（现放在 `data/`，兜底可查） | 3346773 | — | `https://codeload.github.com/ROCm/rocWMMA/tar.gz/1ab208f49945c38626b79e3f0c284d65ac44a781` |
+| `mmproj-Qwen4-35B-A3B-Q8_0.gguf`（视觉投影器） | `downloads/model/`（可选；缺失时远端从 hf-mirror 下载） | 614194208 | `a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491` | `https://hf-mirror.com/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-Q8_0.gguf` |
 
 说明：
-- 三个源码 tarball 是可选的：缺了 `01-fetch-src.sh` 会在本机从 codeload 自动下载（远端 github 不通时用 `git_mirror_prefix` 兜底）。
+- 三个源码 tarball 是可选的：缺了 `01-fetch-src.sh` 会在本机从 codeload 自动下载（远端 github 不通时用 `git_mirror_prefix` 兜底）；
+  **远端 `downloads/src/` 已有同名非空 tarball 时直接复用远端那份，不再要求本机有文件或能联网下载**（llama.cpp / rocWMMA 属于这种情况）。
+- `qwen4-35b-a3b-vision-vocab.gguf` 不是下载文件：由 `05-prepare-pack.sh` 调 `gen_vision_vocab.py` 从 shard1 元数据生成（见「视觉组件」）。
+- 本机备份盘（`config/data-backup.local.conf` 的 `backup_dir`）未挂载时，目录指向校验会直接报错；临时 `export UBUNTU_AI_DATA_BACKUP=<已存在目录>` 可绕过（不改父项目配置）。
 - `upload-downloads.sh` 上传前会核对大小与 sha256（结果写 `<file>.sha256ok`，只算一次；要重验删掉该标记）。
   23 GB 的 shard1 首次校验要几分钟，属正常。
 - 缺失的必需文件不会让 upload 失败；`04-download-model.sh` 会在远端从 `hf-mirror.com` 续传兜底。
@@ -107,9 +130,19 @@ bash scripts/test-all.sh            # bash -n + 两个 Python 单测
 部署（在 `engine-strata-rdna3/` 下执行；SSH 默认走 `ubuntu` alias，可用 `SSH_TARGET=xxx` 覆盖；本机当前无 `ubuntu` 别名，需 `export SSH_TARGET=qqjianyue@192.168.31.160`，见根 README 环境备忘）：
 
 ```bash
+export SSH_TARGET=qqjianyue@192.168.31.160
+# 可选：改用本地 Strata-rdna3 git repo 作源码（不设则按 strata_commit 从 codeload 拉 tarball）
+export STRATA_LOCAL_REPO=D:/workspace/git/Strata-rdna3
+export STRATA_LOCAL_REF=main
 bash scripts/00-preflight.sh        # 只读检查：GPU/显存/ROCm/工具链/端口/内存/Avalon 是否在跑
 bash scripts/setup-all.sh           # 00 → upload → 01 → 02 → 03 → 04 → 05 → 06（不启动服务）
 ```
+
+源码有三种选法（优先级从高到低）：① 环境变量 `STRATA_LOCAL_REPO` + `STRATA_LOCAL_REF`；
+② `config/strata.conf` 的 `strata_local_repo=` + `strata_local_ref=`；③ 都留空 = 按 `strata_commit` 从 codeload 拉 tarball。
+本地 repo 模式用 `git archive` 只导出已提交树（有 tracked 未提交修改会警告但不打包），
+远端 `src/Strata-rdna3/.strata-src-commit` 写解析后的完整 commit；更新源码时 `01` 保留
+`build-q4lite/`、`build-vision/` 构建目录，`02` 按 commit 标记决定增量编译或重建。
 
 也可以按需单步跑（每步幂等，可重复执行）：
 
@@ -117,14 +150,14 @@ bash scripts/setup-all.sh           # 00 → upload → 01 → 02 → 03 → 04 
 | --- | --- | --- |
 | `00-preflight.sh` | 只读体检（不写任何东西） | — |
 | `upload-downloads.sh` | 本机预下载文件校验并 scp（同大小跳过） | `downloads/{model,dflash2,src}/...` |
-| `01-fetch-src.sh` | 补齐/上传 tarball，远端解包并核对 fork 文件 | `src/Strata-rdna3/`、`src/Strata-rdna3/third_party/{llama.cpp,rocwmma}` |
-| `02-build.sh [--rebuild]` | 用私有 ROCm 10.2 自编译 q4_lite 引擎（`-G Ninja`，失败重试一次） | `src/Strata-rdna3/build-q4lite/strata` |
+| `01-fetch-src.sh` | 本地 repo `git archive` 或 tarball，远端解包并核对 fork 文件（保留构建目录） | `src/Strata-rdna3/`、`src/Strata-rdna3/third_party/{llama.cpp,rocwmma}` |
+| `02-build.sh [--rebuild]` | 用私有 ROCm 10.2 自编译 q4_lite 引擎 + CPU 版 `strata-vision`（`-G Ninja`，失败重试一次；构建目录源路径不匹配时自动清缓存重建） | `src/Strata-rdna3/build-q4lite/strata`、`src/Strata-rdna3/build-vision/bin/strata-vision` → `bin/strata-vision` |
 | `03-setup-python.sh` | 建 `.venv` 并装 `requirements.txt`（清华源，退化为等价包集） | `.venv/` |
-| `04-download-model.sh` | 先调 `upload-downloads.sh`，再校验 4 个模型文件，缺的从 hf-mirror 续传 | `downloads/model/...`、`downloads/dflash2/...` |
-| `05-prepare-pack.sh` | 6 步打包：trunk → expert pack → tokenizer → DFlash2 pack → draft vocab → expert profile | `models/qwen4-35b-a3b/{qwen4-35b-a3b-trunk40.gguf,pack-trunk40/,dflash2-pack/,expert-profile.bin}` |
-| `06-install-service.sh` | 生成 api-key、wrapper `bin/strata-serve.sh`、渲染两份 run 配置并做最终校验 | `etc/api-key`、`bin/strata-serve.sh`、`run/qwen4-q4km-{dflash2,nospec}.json` |
+| `04-download-model.sh` | 先调 `upload-downloads.sh`，再校验模型文件（含 mmproj），缺的从 hf-mirror 续传 | `downloads/model/...`、`downloads/dflash2/...` |
+| `05-prepare-pack.sh` | 7 步打包：trunk → expert pack → tokenizer → DFlash2 pack → draft vocab → expert profile → 视觉权重 | `models/qwen4-35b-a3b/{qwen4-35b-a3b-trunk40.gguf,pack-trunk40/,dflash2-pack/,expert-profile.bin,mmproj-*.gguf,qwen4-35b-a3b-vision-vocab.gguf}` |
+| `06-install-service.sh` | 生成 api-key、wrapper `bin/strata-serve.sh`、渲染两份 run 配置（batch/vision 参数与 env 按配置生成）并做最终校验 | `etc/api-key`、`bin/strata-serve.sh`、`run/qwen4-q4km-{dflash2,nospec}.json` |
 
-`05-prepare-pack.sh` 的 6 步（全部幂等，已完成的产物直接跳过）：
+`05-prepare-pack.sh` 的 7 步（全部幂等，已完成的产物直接跳过）：
 
 1. `tools/qwen4_split_gguf.py --gguf shard1 --out trunk40.gguf`：从 shard1 抽出 40 层 trunk + 内嵌 MTP 层。
 2. `tools/iq_pack.py --gguf <trunk40.gguf> --out pack-trunk40 --experts-bin --compat-bf16`：生成 `index.txt / dense.bin / native_experts.txt / experts.bin / conversions.json` 等。**必须对 `trunk40.gguf` 打包**（不是原始 shard1），否则 `native_experts.txt` 会包含内嵌 MTP 层 `blk.40`（41 层），引擎按 q4_lite 40 层解析直接报 `malformed line`；`05` 会检查层数并自动重打。
@@ -133,6 +166,9 @@ bash scripts/setup-all.sh           # 00 → upload → 01 → 02 → 03 → 04 
 5. `gen_draft_vocab.py`：生成全词表 248320 个 int32 恒等映射 `draft_vocab_full.bin`（不能用 zh60k）。
 6. `gen_profile.py`：生成 `STRP` v1 `expert-profile.bin`（40 层 × 256 专家，大小 `24 + 8*40*256 = 81944` B）。
    上游 `tools/make_profile.py` 写死 48 层 × 512 专家且改不了层数，故自带生成器。
+7. 视觉权重（`vision_mode=cpu` 时）：`downloads/model/mmproj-Qwen4-35B-A3B-Q8_0.gguf` 硬链接/复制到
+   `models/qwen4-35b-a3b/`；`gen_vision_vocab.py` 从 shard1 头部生成 0 张量的
+   `qwen4-35b-a3b-vision-vocab.gguf`（`tokenizer.ggml.pre=qwen35`，见「视觉组件」）。
 
 ## 启动、测试、停止
 
@@ -201,11 +237,22 @@ bash scripts/core-dump.sh analyze     # 分析最新 core（寄存器 + 映射 +
 ## 两套 profile 与运行配置
 
 两份模板 `config/run-qwen4-q4km-{dflash2,nospec}.json` 除投机部分外完全相同，由 `06-install-service.sh`
-把 `@EXE@ @ROCM@ @MODEL@ @DOWNLOADS@ ...` 占位符替换后写到远端 `~/ubuntu-amd-ai-setup/engine-strata-rdna3/run/`：
+把 `@EXE@ @ROCM@ @MODEL@ @DOWNLOADS@ ...` 占位符以及三个扩展标记替换后写到远端 `~/ubuntu-amd-ai-setup/engine-strata-rdna3/run/`：
 
-公共引擎参数：`--pack pack-trunk40 --native/--native-dense-gguf trunk40.gguf --ple-gguf <shard2> --ple-io ram
---expert-profile expert-profile.bin --expert-cache auto --prefill 8192 --max-context 131072 --kv int8 --kv-grow
---vram-reserve-mib 512 --conversation-cache-mib 0 --prompt-cache 0 --mtp-draft-vocab dflash2-pack/draft_vocab_full.bin`
+- `@EXTRA_ARGS@`：`batch_slots > 1` 时追加 `--batch N --batch-context M`（默认 `4` / `524288`），
+  `vision_mode != off` 时追加 `--vision`；**batch 模式不写 `--conversation-cache-slots` 与 `--prompt-cache`**
+  （与 `engine-strata-rdna3-latest` 的 run JSON 一致：引擎在 `--batch 4` 下自动取 `max(4,16*4)=64` 个停放位、`prompt_cache` 默认 6）。
+  旧 profile（`batch_slots` 缺省/为 1）仍写 `--conversation-cache-slots 4 --prompt-cache 6`。
+- `@EXTRA_ENV@`：`GPU_MAX_HW_QUEUES=6`、`STRATA_CONVERSATION_SSD=~/.cache/strata`、
+  `STRATA_CONVERSATION_SSD_MIB=16384`、`STRATA_KV_POOL=1`、`STRATA_KV_VIEWS=1`、
+  `STRATA_KV_POOL_CELLS=1585152`、`STRATA_KV_POOL_HOST_CELLS=532480`、`STRATA_BATCH_SHARE=0`（旧 profile 这些键为空 = 不写）。
+- `@VISION_FIELD@`：写入 `vision` 段（`exe=bin/strata-vision`、`mmproj`、`model=vision-vocab.gguf`、`gpu=false`、`threads=16`、`max_tokens=1024`）。
+- `@LOG_FILE@`：`logs/engine.log`（与 latest 相同）。
+
+默认（`strata.conf` / `prod-dflash2-4slot-512k.conf`）公共引擎参数：`--pack pack-trunk40 --native/--native-dense-gguf trunk40.gguf
+--ple-gguf <shard2> --ple-io ram --expert-profile expert-profile.bin --expert-cache auto --prefill 8192
+--max-context 524288 --kv int8 --kv-grow --vram-reserve-mib 512 --conversation-cache-mib 8192
+--mtp-draft-vocab dflash2-pack/draft_vocab_full.bin --batch 4 --batch-context 524288 --vision`
 
 | | `dflash2`（复现 440257） | `nospec`（无投机基线） |
 | --- | --- | --- |
@@ -213,8 +260,9 @@ bash scripts/core-dump.sh analyze     # 分析最新 core（寄存器 + 映射 +
 | `drafting` / `dflash2` | `"dflash2"` + `{"pack": "...dflash2-q8_0.pack","family":"qwen4","tap":"block-input"}` | 无（不加载 drafter） |
 | server 组装 | 按 `apply_custom` 加 `--draft dflash2 --draft-model <pack> --draft-fallback none --draft-tap block-input` | 无 `--draft*` |
 
-公共环境变量：`STRATA_HIP_WMMA=1 STRATA_SELECT_WMMA=1 STRATA_NO_ARENA_THP=1`，`lib_dirs` 前置
-`@ROCM@/lib`、`@ROCM@/lib/llvm/lib`。Qwen4 聊天模板由 `server.py` 的 `qwen4_dialect.is_qwen4_template` 自动识别。
+公共环境变量：`STRATA_HIP_WMMA=1 STRATA_SELECT_WMMA=1 STRATA_NO_ARENA_THP=1`（默认配置另加上面的
+KV 池 / SSD / HW 队列变量），`lib_dirs` 前置 `@ROCM@/lib`、`@ROCM@/lib/llvm/lib`。
+Qwen4 聊天模板由 `server.py` 的 `qwen4_dialect.is_qwen4_template` 自动识别。
 
 改参数只需改 `config/strata.conf` 或模板，再重跑对应步骤（`02-build` / `06-install-service` 等）。
 
@@ -224,7 +272,8 @@ bash scripts/core-dump.sh analyze     # 分析最新 core（寄存器 + 映射 +
 
 | 使用目标 | 配置文件 | `run_profile` | 投机设置（在 run 模板里） | 实测 decode（audit 4K/16K/32K） | 适用场景 |
 | --- | --- | --- | --- | --- | --- |
-| **生产默认（2026-12-26 起）** | `config/profiles/prod-dflash2-132k-cache8g.conf` | `dflash2` | DFlash2 草稿：`--spec 8 --draft-conf 0.35` + `drafting: dflash2` | 待实测（原 128K 无缓存口径 173.7 / 182.9 / 175.6 t/s 供参考） | 日常对话 + 多轮/agent 会话复用（132K、**缓存 8 GiB**、2 slot、`prompt_cache=6`） |
+| **生产默认（2026-12-29 起）** | `config/profiles/prod-dflash2-4slot-512k.conf` | `dflash2` | DFlash2 草稿：`--spec 8 --draft-conf 0.35` + `drafting: dflash2` | 未测（合并自 `engine-strata-rdna3-latest` 的已部署配置） | 4 slot × 512K + 会话缓存 8 GiB + 共享 KV 池 + 会话 SSD 溢出 + 图片输入（vision CPU 编码器） |
+| 生产（2026-12-26 起，已被上一行取代） | `config/profiles/prod-dflash2-132k-cache8g.conf` | `dflash2` | DFlash2 草稿：`--spec 8 --draft-conf 0.35` + `drafting: dflash2` | 待实测（原 128K 无缓存口径 173.7 / 182.9 / 175.6 t/s 供参考） | 日常对话 + 多轮/agent 会话复用（132K、**缓存 8 GiB**、2 slot、`prompt_cache=6`） |
 | 生产（16 GiB 缓存口径，历史） | `config/profiles/prod-dflash2-132k-cache16g.conf` | `dflash2` | 同 DFlash2 | 未实测 | 2026-12-26 早间的 16 GiB 档，保留用于复现当日口径 |
 | 生产（无缓存口径，历史） | `config/profiles/prod-dflash2-128k.conf` | `dflash2` | 同 DFlash2 | 173.7 / 182.9 / 175.6 t/s | 基准对照口径（缓存全关，便于验 `cache_n==0`） |
 | 256K 生产（长上下文/多轮） | `config/profiles/prod-dflash2-256k.conf` | `dflash2` | 同 DFlash2 | 待实测（128K 口径见上一行） | 256K 上下文、多轮/agent 会话复用（缓存 8192 MiB、1 slot、`prompt_cache=6`）⚠️ 会话缓存路径会触发引擎段错误，见 [`CRASH-2026-12-21.md`](CRASH-2026-12-21.md) |
@@ -249,7 +298,31 @@ STRATA_CONF_PROFILE=prod-dflash2-256k bash scripts/bench-stream.sh --tag prod-df
 
 - 不设 `STRATA_CONF_PROFILE` 时仍用 `config/strata.conf`（默认入口，`run_profile=dflash2`），行为与之前一致；`start.sh` 的命令行参数（`dflash2|nospec`）仍可覆盖 `run_profile`。
 - 基准注意：`bench-stream.py` 要求 `prompt + npredict <= max_context`，`max_context=262144` 时 262144 prompt + 256 输出会超限；测 256K 档用 `--lengths 261888`（=262144−256），或把 `max_context` 抬到 262400。另外 `bench-stream.py` 每条断言 `cache_n == 0`（为无缓存基线设计），在开启缓存的 256K 生产服务上会因前缀复用报 FAIL——要测 256K 基准需临时改用无缓存配置（如 `prod-dflash2-128k` 改 max_context 或在 256K 配置里把缓存置 0）或调整断言。
-- 以后新增/调整配置：复制一份 `config/profiles/<目标>-<profile>-<上下文>.conf` 改参数，重跑 `06` 再 `start`。`scripts/test-tools.py` 对已登记的 `prod-dflash2-128k`、`baseline-nospec-128k`、`prod-dflash2-256k` 校验必填键、`run_profile`、上下文与缓存口径、派生差异仅限预期键；新增 profile 时在 `test_profiles()` 的 `expected` 表里登记。
+- 以后新增/调整配置：复制一份 `config/profiles/<目标>-<profile>-<上下文>.conf` 改参数，重跑 `06` 再 `start`。`scripts/test-tools.py` 对已登记的 `prod-dflash2-4slot-512k`、`prod-dflash2-128k`、`baseline-nospec-128k`、`prod-dflash2-256k` 等校验必填键、`run_profile`、上下文与缓存口径、派生差异仅限预期键；新增 profile 时在 `test_profiles()` 的 `expected` 表里登记。
+
+## 视觉组件（图片输入）
+
+做法与 `engine-strata-rdna3-latest`（2026-12-29）一致，由本目录脚本复现：
+
+| 组成 | 来源 / 做法 | 位置 |
+| --- | --- | --- |
+| 投影器权重 `mmproj-Qwen4-35B-A3B-Q8_0.gguf` | 上游发布文件：`ggml-org/Qwen4-35B-A3B-GGUF`（不是本地生成）。614,194,208 B，sha256 `a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491`；远端 `engine-llamaccp-avalon/models/Qwen4-35B-A3B-Avalon-GGUF/` 早已有同名同 sha 副本（2026-12-19），latest 里是独立副本。`04` 按 sha/大小校验，缺了从 hf-mirror 下载 | `downloads/model/`，`05` 硬链接/复制到 `models/qwen4-35b-a3b/` |
+| 视觉词表 `qwen4-35b-a3b-vision-vocab.gguf` | `05` 调 `gen_vision_vocab.py` 只读 shard1 头部（约 11 MB）逐字节拷贝 70 个元 KV，输出 0 张量 GGUF，仅把 `tokenizer.ggml.pre` 由 `qwen4` 改成 `qwen35`（本 fork 的 `third_party/llama.cpp` `llama-vocab.cpp` 只认 `qwen35`）；保留 `split.*` 键。长度 6→7 字节，文件比 shard1 元数据段多 1 字节（latest 实测 10,948,109 B，sha256 `cffd06e75a3d197a5b69fe9be600f469aec75b4234009a198e40b60be8c41d78`） | `models/qwen4-35b-a3b/` |
+| 视觉编码器 `bin/strata-vision` | `02` 用 `tools/vision` 的 CMake 工程另建 CPU 版：`cmake -S tools/vision -B build-vision -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRATA_PORTABLE=OFF -DLLAMA_DIR=third_party/llama.cpp`，`--target strata-vision`；ldd 无 ROCm 依赖（latest 实测 8,034,256 B） | `src/Strata-rdna3/build-vision/bin/strata-vision` → `bin/strata-vision` |
+| run 配置 `vision` 段 | `06` 按 `vision_mode=cpu` 渲染：`{"exe": bin/strata-vision, "mmproj": models/.../mmproj-...gguf, "model": models/.../vision-vocab.gguf, "gpu": false, "max_tokens": 1024, "threads": 16}`，args 追加 `--vision` | `run/qwen4-q4km-{dflash2,nospec}.json` |
+
+- **GPU 版 `strata-vision-hip` 当前不可用**：`-DSTRATA_VISION_HIP=ON -DSTRATA_VISION_HIP_ARCHS=gfx1100` 用 ROCm 10.2 的 clang 24
+  编译 llama.cpp `ggml-hip` 的 `fattn-mma-f16-instance-ncols1_8-ncols2_*.cu` 时 clang 崩溃（`Aborted (core dumped)`，2026-12-29 实测），
+  所以 `vision_mode=gpu` 在 `02`/`06` 中直接报错，只支持 `cpu` / `off`（`strata.conf` 默认 `cpu`）。
+- latest 的启动日志能看到 `loading the vision encoder ...` 与 `ready: ... context 524288 tokens, images on`，
+  但日志里没有发送图片请求的证据——已验证到“加载并启用图片输入”，未验证具体图片推理质量。
+- **2026-12-30 部署实测**（目标机 `engine-strata-rdna3`，源码 `4d3b7d1a`，ROCm 10.2 / gfx1100）：
+  `02` 编出的 CPU `strata-vision` 8,034,256 B（与 latest 同大小）、`ldd` 无 ROCm 依赖；引擎 `strata 0.1.49.1`；
+  `05` 生成的 `qwen4-35b-a3b-vision-vocab.gguf` 10,948,109 B、sha256 `cffd06e7...`，与 latest 文件 `cmp` 逐字节相同；
+  `strata-vision --mmproj mmproj-Qwen4-35B-A3B-Q8_0.gguf --model qwen4-35b-a3b-vision-vocab.gguf --threads 16 --max-tokens 1024`
+  加载 0.8 s 后输出 `READY 2048`（只验证加载，未编码图片）。
+- `gen_vision_vocab.py` 也可单独运行：
+  `python scripts/gen_vision_vocab.py --gguf <shard1> --out <out.gguf> [--pre qwen35]`。
 
 ## 单流基准协议（`bench-stream.py`）
 
@@ -312,7 +385,11 @@ STRATA_CONF_PROFILE=prod-dflash2-256k bash scripts/bench-stream.sh --tag prod-df
 
 `bash scripts/test-all.sh` 覆盖：
 - `test-tools.py`：`gen_profile.py`（STRP 格式/槽位表/校验规则/CLI）、`gen_draft_vocab.py`（恒等映射/大小端/`--expect`）、
-  两份 run 模板（占位符齐全、渲染后无残留、参数/环境变量/投机差异）、`strata.conf`（sha256 前缀/端口/40×256/q4_lite/pin）与 `REQUIRED_KEYS` 完整性。
+  `gen_vision_vocab.py`（合成 GGUF：0 张量、pre=qwen35、其余 KV 字节不变、无 `.part` 残留、缺 pre 报错）、
+  两份 run 模板（两种渲染模式：batch+vision 模式写 `--batch 4 --batch-context 524288 --vision`、extra env、vision 段；
+  单流模式写 `--conversation-cache-slots/--prompt-cache`、无 vision 段；占位符齐全、渲染后无残留、投机差异）、
+  `strata.conf`（sha256 前缀/端口/40×256/q4_lite/524288/4slot/vision 键/pin）与 `REQUIRED_KEYS` 完整性、
+  各 profile（含 `prod-dflash2-4slot-512k`）的必填键与差异断言。
 - `test-bench-stream.py`：本地假 OpenAI 服务端，验证精确 token prompt / NIAH 文档构造、`audit` 套件、
   `ref440257` 套件（3 短任务 + 3 档 NIAH，缺校验串判失败）、`cache_n != 0` 判失败、缺暗号判检索失败、
   `loaded:false` 与超 `max_context` 的退出码、summary 统计与中位数、Authorization 头来自 key 文件。

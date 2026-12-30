@@ -3,11 +3,14 @@
 #   * etc/api-key                         API key 文件（来源见 config/strata.conf 的 api_key_source；值从不打印）
 #   * bin/strata-serve.sh                 启动 wrapper：strata-serve.sh [dflash2|nospec]
 #   * bin/core-gc.sh                      core dump 收集/清理（once|loop），start.sh 拉起 loop
-#   * run/qwen4-q4km-dflash2.json         运行配置（DFlash2 草稿，复现 440257）
+#   * run/qwen4-q4km-dflash2.json         运行配置（DFlash2 草稿，默认 2026-12-29 4 slot × 512K + vision）
 #   * run/qwen4-q4km-nospec.json          运行配置（无投机基线，--spec 2）
 #
 # 运行配置由 config/run-qwen4-q4km-*.json 模板渲染：@ROCM@/@MODEL@/@DOWNLOADS@/@EXE@ 等占位符
-# 替换成远端绝对路径与 strata.conf 的参数（max_context / kv_type / prefill_chunk / vram_reserve_mib 等）。
+# 替换成远端绝对路径与 strata.conf 的参数（max_context / kv_type / prefill_chunk / vram_reserve_mib 等）；
+# @EXTRA_ARGS@ 按 batch_slots / vision_mode 追加 --batch/--batch-context/--vision（或单流旧配置的
+# --conversation-cache-slots/--prompt-cache），@EXTRA_ENV@ 追加 KV 池 / SSD / HW 队列 env，@VISION_FIELD@ 写入
+# vision 段（exe=bin/strata-vision，gpu=false，CPU 编码器）。
 # 不使用 systemd（与上级 Avalon 一致：setsid nohup 托管，由 start.sh / stop.sh 管理）。
 #
 # core dump：wrapper 里显式 ulimit -c（core_dump_limit），保证引擎段错误一定留下 core；
@@ -30,6 +33,21 @@ RMODEL="$REMOTE_HOME/$MODEL_DIR"
 RDL="$REMOTE_HOME/$DOWNLOADS_DIR"
 RSRC="$REMOTE_HOME/$SRC_DIR"
 REXE="$RSRC/$BUILD_DIR/strata"
+RBIN="$REMOTE_HOME/$BIN_DIR"
+RLOG="$REMOTE_HOME/$LOG_DIR"
+
+VISION_MODE="${VISION_MODE:-off}"
+[ -n "$VISION_MODE" ] || VISION_MODE=off
+VISION_ENABLED=0
+case "$VISION_MODE" in
+  off) ;;
+  cpu)
+    VISION_ENABLED=1
+    [ -n "${VISION_MMPROJ:-}" ] || die "vision_mode=cpu requires vision_mmproj in config"
+    [ -n "${VISION_VOCAB:-}" ] || die "vision_mode=cpu requires vision_vocab in config"
+    ;;
+  *) die "vision_mode=$VISION_MODE not supported (use cpu or off; strata-vision-hip fails to compile with ROCm 10.2 clang 24)" ;;
+esac
 
 log '1/3 creating api-key and launch wrapper on remote'
 remote_exec_secrets <<'REMOTE'
@@ -96,6 +114,8 @@ esac
 CORE_DIR="$CORE_DIR_ABS"
 mkdir -p "$CORE_DIR"
 ulimit -c "$CORE_LIMIT" 2>/dev/null || true
+# --ple-io ram 把 PLE 表锁在内存里；允许时把可锁页上限放开（无权限则忽略）
+ulimit -l unlimited 2>/dev/null || true
 export STRATA_CORE_DIR="$CORE_DIR"
 if [ "$API_KEY_SOURCE" = none ]; then
   export STRATA_API_KEY="none"
@@ -193,6 +213,56 @@ TMPD="$ROOT/.tmp-render"
 rm -rf "$TMPD"
 mkdir -p "$TMPD"
 
+json_escape() { printf '%s' "${1-}" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+# ---- @EXTRA_ARGS@：batch/vision 与缓存参数（与 2026-12-29 latest 配置一致） ----
+NL=$'\n'
+EXTRA_ARGS=""
+BATCH_SLOTS="${BATCH_SLOTS:-1}"
+if [ "$BATCH_SLOTS" -gt 1 ] 2>/dev/null; then
+  BATCH_CONTEXT="${BATCH_CONTEXT:-$MAX_CONTEXT}"
+  EXTRA_ARGS+=",${NL}  \"--batch\",${NL}  \"${BATCH_SLOTS}\",${NL}  \"--batch-context\",${NL}  \"${BATCH_CONTEXT}\""
+else
+  # 单流旧配置：显式传缓存槽位与检查点数（batch 模式下交给引擎默认 max(4,16*batch)）
+  EXTRA_ARGS+=",${NL}  \"--conversation-cache-slots\",${NL}  \"${CONVERSATION_CACHE_SLOTS}\",${NL}  \"--prompt-cache\",${NL}  \"${PROMPT_CACHE}\""
+fi
+if [ "$VISION_ENABLED" = 1 ]; then
+  EXTRA_ARGS+=",${NL}  \"--vision\""
+fi
+
+# ---- @EXTRA_ENV@：KV 池 / 会话 SSD / HW 队列等（旧 profile 没有这些键时保持原样） ----
+EXTRA_ENV=""
+add_env() {
+  local key="$1" val="${2-}"
+  [ -n "$val" ] || return 0
+  EXTRA_ENV+=",${NL}  \"${key}\": \"$(json_escape "$val")\""
+}
+add_env GPU_MAX_HW_QUEUES "${GPU_MAX_HW_QUEUES:-}"
+if [ -n "${CONVERSATION_SSD:-}" ]; then
+  case "$CONVERSATION_SSD" in
+    0|off) SSD_PATH="0" ;;
+    /*) SSD_PATH="$CONVERSATION_SSD" ;;
+    [A-Za-z]:*) SSD_PATH="$CONVERSATION_SSD" ;;
+    *) SSD_PATH="$REMOTE_HOME/$CONVERSATION_SSD" ;;
+  esac
+  add_env STRATA_CONVERSATION_SSD "$SSD_PATH"
+fi
+add_env STRATA_CONVERSATION_SSD_MIB "${CONVERSATION_SSD_MIB:-}"
+add_env STRATA_KV_POOL "${KV_POOL:-}"
+add_env STRATA_KV_VIEWS "${KV_VIEWS:-}"
+add_env STRATA_KV_POOL_CELLS "${KV_POOL_CELLS:-}"
+add_env STRATA_KV_POOL_HOST_CELLS "${KV_POOL_HOST_CELLS:-}"
+add_env STRATA_BATCH_SHARE "${BATCH_SHARE:-}"
+
+# ---- @VISION_FIELD@：vision 段（CPU 阅读器；GPU 版当前编不过） ----
+VISION_FIELD=""
+if [ "$VISION_ENABLED" = 1 ]; then
+  VISION_VOCAB_NAME="${VISION_VOCAB:-qwen4-35b-a3b-vision-vocab.gguf}"
+  VISION_EXE="$RBIN/strata-vision"
+  VISION_FIELD=",${NL} \"vision\": {${NL}  \"exe\": \"$(json_escape "$VISION_EXE")\",${NL}  \"mmproj\": \"$(json_escape "$RMODEL/$VISION_MMPROJ")\",${NL}  \"model\": \"$(json_escape "$RMODEL/$VISION_VOCAB_NAME")\",${NL}  \"gpu\": false,${NL}  \"max_tokens\": ${VISION_MAX_TOKENS:-1024},${NL}  \"threads\": ${VISION_THREADS:-16}${NL} }"
+fi
+LOG_FILE="$RLOG/engine.log"
+
 render_template() {  # render_template <template> <dest>
   local tpl="$1" dest="$2" s
   s="$(cat "$tpl")"
@@ -208,11 +278,13 @@ render_template() {  # render_template <template> <dest>
   s="${s//@KV_TYPE@/$KV_TYPE}"
   s="${s//@VRAM_RESERVE_MIB@/$VRAM_RESERVE_MIB}"
   s="${s//@CONV_CACHE_MIB@/$CONVERSATION_CACHE_MIB}"
-  s="${s//@CONV_CACHE_SLOTS@/$CONVERSATION_CACHE_SLOTS}"
-  s="${s//@PROMPT_CACHE@/$PROMPT_CACHE}"
   s="${s//@ENGINE_SILENCE_S@/$ENGINE_SILENCE_S}"
   s="${s//@MODEL_NAME@/$MODEL_NAME}"
   s="${s//@ARCH@/$ARCH}"
+  s="${s//@LOG_FILE@/$LOG_FILE}"
+  s="${s//@EXTRA_ARGS@/$EXTRA_ARGS}"
+  s="${s//@EXTRA_ENV@/$EXTRA_ENV}"
+  s="${s//@VISION_FIELD@/$VISION_FIELD}"
   printf '%s\n' "$s" > "$dest"
 }
 
@@ -236,6 +308,7 @@ DL="$(rp "$DOWNLOADS_DIR")"
 RUN="$(rp "$RUN_DIR")"
 BIN="$(rp "$BIN_DIR")"
 EXE="$SRC/$BUILD_DIR/strata"
+VISION_MODE="${VISION_MODE:-off}"
 
 say 'run configs'
 for c in "$RUN/qwen4-q4km-dflash2.json" "$RUN/qwen4-q4km-nospec.json"; do
@@ -246,7 +319,16 @@ p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
 assert isinstance(d.get("args"), list) and d["args"], "args missing"
 assert d.get("exe") and d.get("tokenizer") and d.get("model_name"), "exe/tokenizer/model_name missing"
-print("  OK %s | model=%s drafting=%s exe=%s" % (p, d.get("model_name"), d.get("drafting", "off (no drafting key)"), d.get("exe")))
+assert d.get("log"), "log path missing"
+v = d.get("vision")
+if v:
+    for k in ("exe", "mmproj", "model"):
+        assert isinstance(v.get(k), str) and v[k], f"vision.{k} missing"
+    assert "--vision" in d["args"], "vision section without --vision in args"
+    assert v.get("gpu") is False, "vision.gpu must be false for the CPU reader"
+print("  OK %s | model=%s drafting=%s vision=%s exe=%s" % (
+    p, d.get("model_name"), d.get("drafting", "off (no drafting key)"),
+    "cpu" if v else "off", d.get("exe")))
 PY
 done
 
@@ -256,13 +338,19 @@ say 'prerequisites'
 [ -x "$BIN/strata-serve.sh" ] || die "wrapper missing: run 06 again"
 [ -x "$BIN/core-gc.sh" ] || die "core-gc.sh missing: run 06 again"
 grep -q 'ulimit -c' "$BIN/strata-serve.sh" || die "wrapper lacks 'ulimit -c' (core dump disabled)"
-printf '  all prerequisites present (core dump enabled in wrapper)\n'
+printf '  all base prerequisites present (core dump enabled in wrapper)\n'
 for f in "$MD/$TRUNK_NAME" "$MD/$PACK_NAME/index.txt" "$MD/$PACK_NAME/dense.bin" "$MD/$PACK_NAME/experts.bin" \
          "$MD/$PACK_NAME/native_experts.txt" "$MD/$PACK_NAME/tokenizer/vocab.json" \
          "$MD/$PACK_NAME/tokenizer/chat_template.jinja" "$MD/$PROFILE_NAME" \
          "$MD/dflash2-pack/$DFLASH_PACK" "$MD/dflash2-pack/$DRAFT_VOCAB" "$DL/model/$GGUF_SHARD2"; do
   [ -s "$f" ] || die "missing $f (run 04-download-model.sh / 05-prepare-pack.sh first)"
 done
+if [ -n "$VISION_MODE" ] && [ "$VISION_MODE" != off ]; then
+  [ -x "$BIN/strata-vision" ] || die "missing $BIN/strata-vision (run 02-build.sh)"
+  [ -s "$MD/$VISION_MMPROJ" ] || die "missing $MD/$VISION_MMPROJ (run 04-download-model.sh / 05-prepare-pack.sh first)"
+  [ -s "$MD/$VISION_VOCAB" ] || die "missing $MD/$VISION_VOCAB (run 05-prepare-pack.sh first)"
+  printf '  vision prerequisites present (strata-vision + mmproj + vision vocab)\n'
+fi
 printf '  all prerequisites present\n'
 say 'step 06 done — next: bash scripts/start.sh [dflash2|nospec]'
 REMOTE
